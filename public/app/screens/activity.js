@@ -2,7 +2,7 @@ import {html, useState, useEffect, useRef} from '../../vendor/preact-htm.js';
 import {useStore, getState} from '../store.js';
 import {present, back, push} from '../nav.js';
 import {Page, Icon, Segmented, Empty, Sheet, cx, useIncremental} from '../ui.js';
-import {DayGroups, ExpenseRow} from '../common.js';
+import {DayGroups, ExpenseRow, SheetMore} from '../common.js';
 import {group, coupleName, money, plural, rangeLabel} from '../format.js';
 import {journal, categoryChoices, orderedSheets} from '../derive.js';
 import {exportCSV} from '../flows/export.js';
@@ -66,10 +66,12 @@ function SheetGroups({data, shown, visible, byAmount}) {
   // Expenses whose sheet no longer exists still show, last.
   const orphans = [...parts.keys()].filter(id => !order.some(s => s.id === id));
   return html`<div class="stack-lg">${[...order, ...orphans.map(id => ({id, name: 'No sheet'}))].map(s => html`<section class="sheet-group" key=${s.id} data-sheet-group=${s.id}>
-    <button type="button" class="sheet-group-head" onClick=${() => s.start && push('sheet', {id: s.id})} aria-label=${`Open ${s.name}`}>
-      <span class="sheet-group-title"><strong>${s.name}</strong><small>${[s.start && rangeLabel(s), s.archived ? 'Closed' : s.start && 'Open', plural(counts.get(s.id), 'expense')].filter(Boolean).join(' · ')}</small></span>
-      <b>${money(totals.get(s.id))}</b>${s.start && html`<${Icon} name="chevron" class="row-chevron"/>`}
-    </button>
+    <div class="sheet-group-bar">
+      <button type="button" class="sheet-group-head" onClick=${() => s.start && push('sheet', {id: s.id})} aria-label=${`Open ${s.name}`}>
+        <span class="sheet-group-title"><strong>${s.name}</strong><small>${[s.start && rangeLabel(s), s.archived ? 'Closed' : s.start && 'Open', plural(counts.get(s.id), 'expense')].filter(Boolean).join(' · ')}</small></span>
+        <b>${money(totals.get(s.id))}</b>
+      </button>${s.start && html`<${SheetMore} sheet=${s}/>`}
+    </div>
     ${byAmount ? html`<div class="card list">${parts.get(s.id).map(e => html`<${ExpenseRow} key=${e.id} expense=${e}/>`)}</div>`
       : html`<${DayGroups} expenses=${parts.get(s.id)} totals=${days.get(s.id)}/>`}
   </section>`)}</div>`;
@@ -104,7 +106,7 @@ export function FiltersSheet({filters, onApply}) {
         <label class="field"><span>Category</span><select name="category" value=${f.category} onChange=${e => set('category', e.currentTarget.value)}><option value="">All categories</option>${categories.map(c => html`<option value=${c}>${c}</option>`)}</select></label>
         <label class="field"><span>Receipt</span><select name="receipt" value=${f.receipt} onChange=${e => set('receipt', e.currentTarget.value)}><option value="">Any</option><option value="with">With receipt</option><option value="without">Missing receipt</option></select></label>
       </div>
-      <label class="field"><span>Sheet</span><select name="sheet" value=${f.sheet} onChange=${e => set('sheet', e.currentTarget.value)}><option value="">All sheets</option>${data.sheets.map(s => html`<option value=${s.id}>${s.name}${s.archived ? ' · Archived' : ''}</option>`)}</select></label>
+      <label class="field"><span>Sheet</span><select name="sheet" value=${f.sheet} onChange=${e => set('sheet', e.currentTarget.value)}><option value="">All sheets</option>${data.sheets.map(s => html`<option value=${s.id}>${s.name}${s.archived ? ' · Closed' : ''}</option>`)}</select></label>
       <div class="field-pair">
         <label class="field"><span>From</span><input type="date" name="from" value=${f.from} onInput=${e => set('from', e.currentTarget.value)}/></label>
         <label class="field"><span>To</span><input type="date" name="to" value=${f.to} onInput=${e => set('to', e.currentTarget.value)}/></label>

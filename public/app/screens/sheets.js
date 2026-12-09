@@ -2,7 +2,7 @@ import {html, useState} from '../../vendor/preact-htm.js';
 import {useStore, getState, save, toast} from '../store.js';
 import {present, push, back, closeSheet, replace} from '../nav.js';
 import {Page, Icon, Amount, Pill, Empty, Sheet, Segmented, FairShareBar, CategoryGlyph, Avatar, cx, useIncremental} from '../ui.js';
-import {DayGroups, ActionsSheet, confirm} from '../common.js';
+import {DayGroups, ActionsSheet, SheetMore, confirm} from '../common.js';
 import {Ring} from './home.js';
 import {PaymentsList} from './household.js';
 import {group, otherCouple, coupleName, money, plural, rangeLabel, periodProgress, today, categoryLook, addDays, pad} from '../format.js';
@@ -15,7 +15,7 @@ const sheetState = (data, sheet) => sheetSummary(data, sheet.id);
 export const canDeleteSheet = (data, id) => canDeleteInSnapshot(data, id);
 
 function statusOf(sheet, st) {
-  if (sheet.archived) return {label: 'Archived', tone: 'quiet'};
+  if (sheet.archived) return {label: 'Closed', tone: 'quiet'};
   if (st.open.length) return {label: `${st.open.length} unsettled`, tone: 'caution'};
   return st.items.length ? {label: 'Settled', tone: 'positive'} : {label: 'No expenses', tone: 'quiet'};
 }
@@ -27,21 +27,20 @@ export function Sheets() {
   return html`<${Page} title="Sheets" scrollKey="sheets"
     actions=${html`<button type="button" class="nav-button nav-button-accent" data-action="new-sheet" onClick=${() => present('sheet-form', {})} aria-label="New sheet"><${Icon} name="plus"/></button>`}>
     <div class="tally" role="group" aria-label="Sheets">
-      <span><b data-count="open">${open.length}</b> open</span><span><b data-count="archived">${archived.length}</b> archived</span>
+      <span><b data-count="open">${open.length}</b> open</span><span><b data-count="archived">${archived.length}</b> closed</span>
     </div>
     ${open.length ? html`<div class="stack-lg">${open.map(s => html`<${SheetCard} key=${s.id} sheet=${s} data=${data}/>`)}</div>`
-      : html`<div class="card card-pad"><${Empty} emoji="🗂️" title="No open sheets" text="Settled sheets move to Archived. Start a new sheet for the next period.">
+      : html`<div class="card card-pad"><${Empty} emoji="🗂️" title="No open sheets" text="Settled sheets move to Closed. Start a new sheet for the next period.">
           <button type="button" class="btn btn-primary" onClick=${() => present('sheet-form', {})}><${Icon} name="plus"/> New sheet</button><//></div>`}
     ${archived.length > 0 && html`<section class="section">
-      <div class="section-head"><h2>Archived</h2></div>
+      <div class="section-head"><h2>Closed</h2></div>
       <div class="card list">${archived.map(s => {
         const st = sheetState(data, s);
-        return html`<button type="button" class="srow" data-view-sheet=${s.id} onClick=${() => push('sheet', {id: s.id})}>
+        return html`<div class="srow-wrap" key=${s.id}><button type="button" class="srow" data-view-sheet=${s.id} onClick=${() => push('sheet', {id: s.id})}>
           <span class="srow-icon" aria-hidden="true">🗄️</span>
           <span class="srow-text"><strong>${s.name}</strong><small>${rangeLabel(s)}</small></span>
           <span class="srow-end"><b>${money(st.total)}</b><small>${plural(st.items.length, 'expense')}</small></span>
-          <${Icon} name="chevron" class="row-chevron"/>
-        </button>`;
+        </button><${SheetMore} sheet=${s}/></div>`;
       })}</div>
     </section>`}
   <//>`;
@@ -51,7 +50,7 @@ function SheetCard({sheet, data}) {
   const st = sheetState(data, sheet), status = statusOf(sheet, st), progress = periodProgress(sheet);
   const mine = group(data.seat), o = sheetOverview(data, sheet.id, mine);
   const other = otherCouple(mine);
-  return html`<button type="button" class="card sheetcard" data-view-sheet=${sheet.id} data-swipe-sheet=${sheet.id} onClick=${() => push('sheet', {id: sheet.id})}>
+  return html`<div class="sheetcard-wrap"><button type="button" class="card sheetcard" data-view-sheet=${sheet.id} data-swipe-sheet=${sheet.id} onClick=${() => push('sheet', {id: sheet.id})}>
     <div class="sheetcard-head">
       <span class="sheetcard-title">${sheet.pinned && html`<${Icon} name="pin" class="sheetcard-pin"/>`}<strong>${sheet.name}</strong></span>
       <${Pill} tone=${status.tone}>${status.label}<//>
@@ -66,7 +65,7 @@ function SheetCard({sheet, data}) {
       <span><small>${o.net > 0 ? 'You owe' : o.net < 0 ? 'Owed to you' : 'Balance'}</small><b class=${o.net > 0 ? 'is-owe' : o.net < 0 ? 'is-owed' : ''}>${o.net ? money(Math.abs(o.net)) : 'Even'}</b></span>
     </div>
     ${o.net !== 0 && html`<p class="sheetcard-line">${o.net > 0 ? `${coupleName(data.names, mine)} → ${coupleName(data.names, other)}` : `${coupleName(data.names, other)} → ${coupleName(data.names, mine)}`}</p>`}
-  </button>`;
+  </button><${SheetMore} sheet=${sheet}/></div>`;
 }
 
 // ───────── Sheet page ─────────
@@ -140,7 +139,7 @@ function Insights({data, id, items, yours, partPaid, parts}) {
 }
 
 export async function sheetAction(action, id) {
-  try { await save({action, id}); toast(action === 'pin' ? 'Pin updated' : getState().data.sheets.find(s => s.id === id)?.archived ? 'Sheet archived' : 'Sheet reopened'); return true; }
+  try { await save({action, id}); toast(action === 'pin' ? 'Pin updated' : getState().data.sheets.find(s => s.id === id)?.archived ? 'Sheet closed' : 'Sheet reopened'); return true; }
   catch (e) { toast(e.message); return false; }
 }
 
@@ -149,12 +148,18 @@ export function SheetActions({sheetKey, id}) {
   if (!s) return '';
   const st = sheetState(data, s), deletable = canDeleteSheet(data, id);
   const done = fn => async () => { if (await fn()) closeSheet(sheetKey); };
+  // Settling a sheet closes it, so a sheet with open expenses closes through Settle up.
+  const unsettled = st.open.length > 0 || sheetPartPayments(data, id).length > 0;
+  const onPage = getState().nav.pages.at(-1)?.type === 'sheet' && getState().nav.pages.at(-1)?.props.id === id;
   return html`<${ActionsSheet} title=${s.name} subtitle=${rangeLabel(s)}
-    footnote=${!deletable ? 'This sheet includes someone else’s expenses or settled records, so it can’t be deleted. Archive it instead.' : s.archived ? '' : st.open.length || sheetPartPayments(data, id).length ? 'Settle the open expenses to archive this sheet.' : ''}
+    footnote=${!deletable ? 'This sheet has someone else’s expenses or a settlement on it, so it can’t be deleted. Close it instead.' : ''}
     actions=${[
+      !onPage && {label: 'Open sheet', icon: 'chevron', id: 'option-open', run: () => { closeSheet(sheetKey); push('sheet', {id}); }},
       {label: 'Edit sheet', icon: 'edit', id: 'option-edit', run: () => replace('sheet-form', {id})},
       {label: s.pinned ? 'Unpin sheet' : 'Pin to Home', icon: 'pin', id: 'option-pin', run: done(() => sheetAction('pin', id))},
-      {label: s.archived ? 'Reopen sheet' : 'Archive sheet', icon: s.archived ? 'undo' : 'archive', id: 'option-archive', disabled: !s.archived && (st.open.length > 0 || sheetPartPayments(data, id).length > 0), run: done(() => sheetAction('archive', id))},
+      s.archived ? {label: 'Reopen sheet', icon: 'undo', id: 'option-archive', run: done(() => sheetAction('archive', id))}
+        : unsettled ? {label: 'Settle up and close', icon: 'archive', id: 'option-settle-close', run: () => replace('settle', {sheetId: id})}
+        : {label: 'Close sheet', icon: 'archive', id: 'option-archive', run: done(() => sheetAction('archive', id))},
       {label: 'Share summary', icon: 'share', run: () => shareText(summaryText(st.items, s.name)).catch(() => {})},
       {label: 'Export as CSV', icon: 'download', disabled: !st.items.length, run: () => exportCSV(st.items)},
       {label: 'Delete sheet', icon: 'trash', destructive: true, id: 'option-delete', disabled: !deletable, run: () => confirm({

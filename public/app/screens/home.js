@@ -2,7 +2,7 @@ import {html} from '../../vendor/preact-htm.js';
 import {useStore, savedDraft} from '../store.js';
 import {present, push, go} from '../nav.js';
 import {Page, Amount, Icon, CategoryGlyph, Empty, cx} from '../ui.js';
-import {ExpenseRow, ThemeToggle} from '../common.js';
+import {ExpenseRow, ThemeToggle, SheetMore} from '../common.js';
 import {group, otherCouple, coupleName, greeting, money, plural, today, periodProgress, rangeLabel, categoryLook, shortDate, firstName} from '../format.js';
 import {householdOverview, currentSheet as current, recentExpenses, upcomingBills, sheetSummary, sheetOverview, sheetCategories, insightFor} from '../derive.js';
 import {partTotal} from '../../settlement-overview.js';
@@ -100,12 +100,11 @@ function OpenSheets({data, title, rows, mine}) {
     <div class="card list">${rows.map(({sheet: s}) => {
       const {total, open} = sheetSummary(data, s.id), net = sheetOverview(data, s.id, mine).net;
       const state = open.length ? plural(open.length, 'unsettled expense') : total ? 'All settled' : 'No expenses yet';
-      return html`<button type="button" class="srow" key=${s.id} data-view-sheet=${s.id} onClick=${() => push('sheet', {id: s.id})}>
+      return html`<div class="srow-wrap" key=${s.id}><button type="button" class="srow" data-view-sheet=${s.id} onClick=${() => push('sheet', {id: s.id})}>
         <span class="srow-icon" aria-hidden="true">${s.pinned ? '📌' : '🗂️'}</span>
         <span class="srow-text"><strong>${s.name}</strong><small>${rangeLabel(s)} · ${state}</small></span>
         <span class="srow-end"><b class=${net > 0 ? 'is-owe' : net < 0 ? 'is-owed' : ''}>${net ? money(Math.abs(net)) : money(total)}</b><small>${net > 0 ? 'you owe' : net < 0 ? 'owed to you' : 'spent'}</small></span>
-        <${Icon} name="chevron" class="row-chevron"/>
-      </button>`;
+      </button><${SheetMore} sheet=${s}/></div>`;
     })}</div>
   </section>`;
 }

@@ -153,3 +153,8 @@ export function DayGroups({expenses, totals, showSheet}) {
     <h3 class="day-head" key=${'d' + day}><span>${dayLabel(day)}</span><span>${money(totals?.get(day) ?? items.reduce((n, e) => n + e.cents, 0))}</span></h3>
     ${items.map(e => html`<${ExpenseRow} key=${e.id} expense=${e} showSheet=${showSheet}/>`)}`)}</div>`;
 }
+
+/** The ⋯ button beside a sheet row or card: open, edit, close, reopen or delete it. */
+export function SheetMore({sheet}) {
+  return html`<button type="button" class="more-button" data-sheet-more=${sheet.id} aria-label=${'Options for ' + sheet.name} onClick=${e => { e.stopPropagation(); present('sheet-actions', {id: sheet.id}); }}><${Icon} name="dots"/></button>`;
+}

@@ -570,3 +570,19 @@ img.receipt-image { display: block; width: 100%; max-height: 320px; object-fit: 
 .sheet-group-title strong { overflow: hidden; font-family: var(--serif, inherit); font-size: 1.1875rem; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
 .sheet-group-title small { font-size: .8125rem; color: var(--label-2); }
 .sheet-group-head > b { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ⋯ options on sheet rows and cards */
+.more-button { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--label-2); }
+.more-button:active { background: var(--fill-2); }
+.more-button svg { width: 22px; height: 22px; }
+.srow-wrap { position: relative; }
+.srow-wrap > .srow { padding-right: 52px; }
+.srow-wrap > .more-button { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); }
+.list > * + .srow-wrap > .srow::before { content: ""; position: absolute; top: 0; right: 0; left: var(--sep, 16px); height: .5px; background: var(--separator); }
+.list > .srow-wrap > .srow { position: relative; }
+.sheetcard-wrap { position: relative; }
+.sheetcard-wrap > .sheetcard { width: 100%; }
+.sheetcard-wrap .sheetcard-head { padding-right: 36px; }
+.sheetcard-wrap > .more-button { position: absolute; top: 12px; right: 8px; }
+.sheet-group-bar { display: flex; align-items: center; gap: 2px; }
+.sheet-group-bar > .sheet-group-head { flex: 1; min-width: 0; }

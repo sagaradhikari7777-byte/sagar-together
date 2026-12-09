@@ -216,3 +216,9 @@ test('Activity groups its results by sheet', () => {
   assert.match(activity, /<\$\{SheetGroups\} data=\$\{data\} shown=\$\{shown\}/);
   assert.match(activity, /orderedSheets\(data\)\.filter\(s => parts\.has\(s\.id\)\)/);
 });
+
+test('every sheet row and card has a ⋯ menu to open, edit, close, reopen or delete it', () => {
+  for (const f of ['home', 'sheets', 'activity']) assert.match(read(`public/app/screens/${f}.js`), /<\$\{SheetMore\} sheet=/);
+  const sheets = read('public/app/screens/sheets.js');
+  for (const id of ['option-open', 'option-edit', 'option-archive', 'option-settle-close', 'option-delete']) assert.match(sheets, new RegExp(`id: '${id}'`));
+});
