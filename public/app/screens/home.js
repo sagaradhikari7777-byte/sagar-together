@@ -4,7 +4,7 @@ import {present, push, go} from '../nav.js';
 import {Page, Amount, Icon, CategoryGlyph, Empty, cx} from '../ui.js';
 import {ExpenseRow, ThemeToggle} from '../common.js';
 import {group, otherCouple, coupleName, greeting, money, plural, today, periodProgress, rangeLabel, categoryLook, shortDate, firstName} from '../format.js';
-import {householdOverview, currentSheet as current, recentExpenses, upcomingBills, sheetSummary, sheetCategories, insightFor} from '../derive.js';
+import {householdOverview, currentSheet as current, recentExpenses, upcomingBills, sheetSummary, sheetOverview, sheetCategories, insightFor} from '../derive.js';
 import {partTotal} from '../../settlement-overview.js';
 import {openAddExpense} from '../flows/expense.js';
 import {draftAmount} from '../amount-entry.js';
@@ -30,6 +30,7 @@ export function Home() {
       <${Empty} emoji="🗂️" title="No open sheet" text="Start a sheet for this fortnight to begin tracking together.">
         <button type="button" class="btn btn-primary" onClick=${() => present('sheet-form', {})}>New sheet</button>
       <//></div>`}
+    ${yours.sheets.length > 1 && html`<${OtherSheets} data=${data} rows=${yours.sheets.filter(r => r.sheet.id !== sheet?.id)} mine=${mine}/>`}
     ${bills.length > 0 && html`<section class="section">
       <div class="section-head"><h2>Coming up</h2><button type="button" class="link" onClick=${() => present('bills')}>All bills</button></div>
       <div class="card list">${bills.slice(0, 3).map(b => html`<button type="button" class="srow bill-row" data-bill-record=${b.id} onClick=${() => present('bill-record', {id: b.id})}>
@@ -84,6 +85,27 @@ function BalanceCard({data, yours, coupleA, mine, other, sheet}) {
       </div>`}
     ${meta && html`<p class="ledger-meta">${meta}</p>`}
     ${settle && html`<button type="button" class="btn btn-primary btn-large btn-block ledger-cta" data-action="open-settle" onClick=${() => present('settle', {})}>Settle up <${Icon} name="arrow"/></button>`}
+  </section>`;
+}
+
+/**
+ * Every other open sheet, so one reopened from the archive shows on Home like
+ * any open sheet rather than only on the Sheets tab.
+ */
+function OtherSheets({data, rows, mine}) {
+  if (!rows.length) return '';
+  return html`<section class="section" data-open-sheets>
+    <div class="section-head"><h2>Also open</h2><button type="button" class="link" onClick=${() => go('sheets')}>All sheets</button></div>
+    <div class="card list">${rows.map(({sheet: s}) => {
+      const {total, open} = sheetSummary(data, s.id), net = sheetOverview(data, s.id, mine).net;
+      const state = open.length ? plural(open.length, 'unsettled expense') : total ? 'All settled' : 'No expenses yet';
+      return html`<button type="button" class="srow" key=${s.id} data-view-sheet=${s.id} onClick=${() => push('sheet', {id: s.id})}>
+        <span class="srow-icon" aria-hidden="true">${s.pinned ? '📌' : '🗂️'}</span>
+        <span class="srow-text"><strong>${s.name}</strong><small>${rangeLabel(s)} · ${state}</small></span>
+        <span class="srow-end"><b class=${net > 0 ? 'is-owe' : net < 0 ? 'is-owed' : ''}>${net ? money(Math.abs(net)) : money(total)}</b><small>${net > 0 ? 'you owe' : net < 0 ? 'owed to you' : 'spent'}</small></span>
+        <${Icon} name="chevron" class="row-chevron"/>
+      </button>`;
+    })}</div>
   </section>`;
 }
 

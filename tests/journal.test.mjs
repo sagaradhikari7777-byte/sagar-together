@@ -52,3 +52,12 @@ test('filtered reporting counts settled results and preserves couple cent alloca
  assert.equal(a.share+b.share,a.total);
  assert.equal(records[0].settlement,'closed','Reporting does not reopen a settled expense');
 });
+
+test('paid-by and added-by filters accept a whole couple as well as one person',()=>{
+ const records=[{...items[0],creator:1},{...items[1],creator:3},{...items[2],creator:2}];
+ assert.deepEqual(filterExpenses(records,names,{payer:'a'}).map(e=>e.id).sort(),['1','3']);
+ assert.deepEqual(filterExpenses(records,names,{payer:'b'}).map(e=>e.id),['2']);
+ assert.deepEqual(filterExpenses(records,names,{creator:'b'}).map(e=>e.id).sort(),['2','3']);
+ assert.deepEqual(filterExpenses(records,names,{payer:'a',creator:'b'}).map(e=>e.id),['3']);
+ assert.equal(filterExpenses(items,names,{creator:'a'}).length,0,'Legacy records without an author match no couple');
+});

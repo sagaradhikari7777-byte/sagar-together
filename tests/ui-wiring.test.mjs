@@ -199,3 +199,14 @@ test('the Home ledger accounts for part payments already inside the balance', ()
   assert.match(home, /You paid <b>\$\{money\(youPaid\)\}<\/b>/);
   assert.match(home, /They paid <b>\$\{money\(theyPaid\)\}<\/b>/);
 });
+
+test('Home lists every other open sheet, so a reopened sheet shows there', () => {
+  const home = read('public/app/screens/home.js');
+  assert.match(home, /yours\.sheets\.length > 1 && html`<\$\{OtherSheets\}/);
+  assert.match(home, /rows=\$\{yours\.sheets\.filter\(r => r\.sheet\.id !== sheet\?\.id\)\}/);
+});
+
+test('Activity filters offer each couple before each person', () => {
+  const activity = read('public/app/screens/activity.js');
+  assert.match(activity, /<optgroup label="Couples">/);
+});

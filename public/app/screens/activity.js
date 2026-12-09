@@ -3,7 +3,7 @@ import {useStore, getState} from '../store.js';
 import {present, back} from '../nav.js';
 import {Page, Icon, Segmented, Empty, Sheet, cx, useIncremental} from '../ui.js';
 import {DayGroups, ExpenseRow} from '../common.js';
-import {group, money, plural} from '../format.js';
+import {group, coupleName, money, plural} from '../format.js';
 import {journal, dayTotals, categoryChoices} from '../derive.js';
 import {exportCSV} from '../flows/export.js';
 import {openPartPayments, partTotal} from '../../settlement-overview.js';
@@ -60,7 +60,10 @@ export function FiltersSheet({filters, onApply}) {
   const [f, setF] = useState(filters), [error, setError] = useState('');
   const set = (key, value) => setF({...f, [key]: value});
   const categories = categoryChoices(data);
-  const people = data.names.map((n, i) => html`<option value=${i}>${i === data.seat ? 'You · ' : ''}${n}</option>`);
+  const mine = group(data.seat);
+  // Couples first, so a whole side of the household is one pick; then each person.
+  const people = html`<optgroup label="Couples">${['a', 'b'].map(c => html`<option value=${c}>${c === mine ? 'Your couple · ' : ''}${coupleName(data.names, c)}</option>`)}</optgroup>
+    <optgroup label="People">${data.names.map((n, i) => html`<option value=${i}>${i === data.seat ? 'You · ' : ''}${n}</option>`)}</optgroup>`;
   const apply = () => {
     if (f.from && f.to && f.from > f.to) return setError('Choose an end date on or after the start.');
     onApply(f); back();
