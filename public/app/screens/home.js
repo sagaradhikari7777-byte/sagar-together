@@ -30,7 +30,7 @@ export function Home() {
       <${Empty} emoji="🗂️" title="No open sheet" text="Start a sheet for this fortnight to begin tracking together.">
         <button type="button" class="btn btn-primary" onClick=${() => present('sheet-form', {})}>New sheet</button>
       <//></div>`}
-    ${yours.sheets.length > 1 && html`<${OtherSheets} data=${data} rows=${yours.sheets.filter(r => r.sheet.id !== sheet?.id)} mine=${mine}/>`}
+    ${sheet && html`<${OpenSheets} data=${data} title=${yours.sheets.length > 1 ? 'Also open' : 'Open sheet'} rows=${yours.sheets.filter(r => yours.sheets.length === 1 || r.sheet.id !== sheet.id)} mine=${mine}/>`}
     ${bills.length > 0 && html`<section class="section">
       <div class="section-head"><h2>Coming up</h2><button type="button" class="link" onClick=${() => present('bills')}>All bills</button></div>
       <div class="card list">${bills.slice(0, 3).map(b => html`<button type="button" class="srow bill-row" data-bill-record=${b.id} onClick=${() => present('bill-record', {id: b.id})}>
@@ -89,13 +89,14 @@ function BalanceCard({data, yours, coupleA, mine, other, sheet}) {
 }
 
 /**
- * Every other open sheet, so one reopened from the archive shows on Home like
- * any open sheet rather than only on the Sheets tab.
+ * Open sheets as rows: with one open sheet, that sheet; with several, every one
+ * besides the current sheet's card. A sheet reopened from the archive shows here
+ * like any open sheet, even when all its expenses are already settled.
  */
-function OtherSheets({data, rows, mine}) {
+function OpenSheets({data, title, rows, mine}) {
   if (!rows.length) return '';
   return html`<section class="section" data-open-sheets>
-    <div class="section-head"><h2>Also open</h2><button type="button" class="link" onClick=${() => go('sheets')}>All sheets</button></div>
+    <div class="section-head"><h2>${title}</h2><button type="button" class="link" onClick=${() => go('sheets')}>All sheets</button></div>
     <div class="card list">${rows.map(({sheet: s}) => {
       const {total, open} = sheetSummary(data, s.id), net = sheetOverview(data, s.id, mine).net;
       const state = open.length ? plural(open.length, 'unsettled expense') : total ? 'All settled' : 'No expenses yet';

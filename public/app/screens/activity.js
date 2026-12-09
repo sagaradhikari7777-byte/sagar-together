@@ -1,10 +1,10 @@
 import {html, useState, useEffect, useRef} from '../../vendor/preact-htm.js';
 import {useStore, getState} from '../store.js';
-import {present, back} from '../nav.js';
+import {present, back, push} from '../nav.js';
 import {Page, Icon, Segmented, Empty, Sheet, cx, useIncremental} from '../ui.js';
 import {DayGroups, ExpenseRow} from '../common.js';
-import {group, coupleName, money, plural} from '../format.js';
-import {journal, dayTotals, categoryChoices} from '../derive.js';
+import {group, coupleName, money, plural, rangeLabel} from '../format.js';
+import {journal, categoryChoices, orderedSheets} from '../derive.js';
 import {exportCSV} from '../flows/export.js';
 import {openPartPayments, partTotal} from '../../settlement-overview.js';
 
@@ -24,8 +24,6 @@ export function Activity() {
   const {shown, summary} = journal(data, options, group(data.seat));
   const [count, more] = useIncremental(shown.length, {resetKey: JSON.stringify(options)});
   const visible = shown.slice(0, count);
-  // Name each expense's sheet only when the results span more than one.
-  const showSheet = new Set(shown.map(e => e.sheet)).size > 1;
   const active = ['payer', 'creator', 'receipt', 'category', 'sheet', 'from', 'to'].filter(k => filters[k]).length + (filters.sort !== 'newest' ? 1 : 0);
   const byAmount = ['largest', 'smallest'].includes(filters.sort);
   const clear = () => { setQuery(''); setStatus('open'); setFilters(emptyFilters()); };
@@ -49,11 +47,38 @@ export function Activity() {
       : shown.length === 0 ? html`<div class="card card-pad"><${Empty} emoji=${data.expenses.length ? '🔎' : '🧾'} title=${data.expenses.length ? 'No matches' : 'No expenses yet'} text=${data.expenses.length ? 'Try a different search or clear your filters.' : 'Add an expense and it will show up here.'}>
         ${data.expenses.length > 0 && status !== 'all' && html`<button type="button" class="btn btn-primary" data-action="search-all" onClick=${() => setStatus('all')}>Search all expenses</button>`}
         ${data.expenses.length > 0 && html`<button type="button" class="btn btn-secondary" data-action="reset-filters" onClick=${clear}>Clear search and filters</button>`}<//></div>`
-      : byAmount ? html`<div class="card list">${visible.map(e => html`<${ExpenseRow} key=${e.id} expense=${e} showSheet=${showSheet}/>`)}</div>`
-      : html`<${DayGroups} expenses=${visible} totals=${dayTotals(shown)} showSheet=${showSheet}/>`}
+      : html`<${SheetGroups} data=${data} shown=${shown} visible=${visible} byAmount=${byAmount}/>`}
     ${more}
   <//>`;
 }
+
+/**
+ * Results grouped by sheet, newest sheet first (pinned on top), each headed by
+ * its name, dates and the total of its matching expenses. Within a sheet,
+ * expenses stay grouped by day, or in one list when sorted by amount.
+ */
+function SheetGroups({data, shown, visible, byAmount}) {
+  const totals = new Map(), counts = new Map(), parts = new Map();
+  for (const e of shown) { totals.set(e.sheet, (totals.get(e.sheet) || 0) + e.cents); counts.set(e.sheet, (counts.get(e.sheet) || 0) + 1); }
+  for (const e of visible) { if (!parts.has(e.sheet)) parts.set(e.sheet, []); parts.get(e.sheet).push(e); }
+  const days = dayTotalsBySheet(shown);
+  const order = orderedSheets(data).filter(s => parts.has(s.id));
+  // Expenses whose sheet no longer exists still show, last.
+  const orphans = [...parts.keys()].filter(id => !order.some(s => s.id === id));
+  return html`<div class="stack-lg">${[...order, ...orphans.map(id => ({id, name: 'No sheet'}))].map(s => html`<section class="sheet-group" key=${s.id} data-sheet-group=${s.id}>
+    <button type="button" class="sheet-group-head" onClick=${() => s.start && push('sheet', {id: s.id})} aria-label=${`Open ${s.name}`}>
+      <span class="sheet-group-title"><strong>${s.name}</strong><small>${[s.start && rangeLabel(s), s.archived ? 'Closed' : s.start && 'Open', plural(counts.get(s.id), 'expense')].filter(Boolean).join(' · ')}</small></span>
+      <b>${money(totals.get(s.id))}</b>${s.start && html`<${Icon} name="chevron" class="row-chevron"/>`}
+    </button>
+    ${byAmount ? html`<div class="card list">${parts.get(s.id).map(e => html`<${ExpenseRow} key=${e.id} expense=${e}/>`)}</div>`
+      : html`<${DayGroups} expenses=${parts.get(s.id)} totals=${days.get(s.id)}/>`}
+  </section>`)}</div>`;
+}
+const dayTotalsBySheet = list => {
+  const map = new Map();
+  for (const e of list) { let t = map.get(e.sheet); if (!t) map.set(e.sheet, t = new Map()); t.set(e.date, (t.get(e.date) || 0) + e.cents); }
+  return map;
+};
 
 export function FiltersSheet({filters, onApply}) {
   const {data} = getState();

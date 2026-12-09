@@ -202,11 +202,17 @@ test('the Home ledger accounts for part payments already inside the balance', ()
 
 test('Home lists every other open sheet, so a reopened sheet shows there', () => {
   const home = read('public/app/screens/home.js');
-  assert.match(home, /yours\.sheets\.length > 1 && html`<\$\{OtherSheets\}/);
-  assert.match(home, /rows=\$\{yours\.sheets\.filter\(r => r\.sheet\.id !== sheet\?\.id\)\}/);
+  assert.match(home, /\$\{sheet && html`<\$\{OpenSheets\}/);
+  assert.match(home, /yours\.sheets\.length === 1 \|\| r\.sheet\.id !== sheet\.id/);
 });
 
 test('Activity filters offer each couple before each person', () => {
   const activity = read('public/app/screens/activity.js');
   assert.match(activity, /<optgroup label="Couples">/);
+});
+
+test('Activity groups its results by sheet', () => {
+  const activity = read('public/app/screens/activity.js');
+  assert.match(activity, /<\$\{SheetGroups\} data=\$\{data\} shown=\$\{shown\}/);
+  assert.match(activity, /orderedSheets\(data\)\.filter\(s => parts\.has\(s\.id\)\)/);
 });
