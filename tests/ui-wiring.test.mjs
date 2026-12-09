@@ -222,3 +222,9 @@ test('every sheet row and card has a ⋯ menu to open, edit, close, reopen or de
   const sheets = read('public/app/screens/sheets.js');
   for (const id of ['option-open', 'option-edit', 'option-archive', 'option-settle-close', 'option-delete']) assert.match(sheets, new RegExp(`id: '${id}'`));
 });
+
+test('a veil blurs content under the tab bar, and Activity says when an open sheet is just empty', () => {
+  assert.match(read('public/app/main.js'), /<div class="tabbar-veil" aria-hidden="true"><\/div><nav class="tabbar"/);
+  assert.match(read('public/styles/layers.css'), /\.tabbar-veil::before \{[^}]*backdrop-filter: blur/);
+  assert.match(read('public/app/screens/activity.js'), /is open` : `\$\{openSheets\.length\} sheets are open`/);
+});

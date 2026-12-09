@@ -62,7 +62,8 @@ function TabBar() {
   const {nav} = useStore('nav');
   const index = {home: 0, activity: 1, sheets: 3, household: 4}[nav.tab];
   const item = (id, label, icon) => html`<button type="button" class=${cx('tab', nav.tab === id && 'is-active')} data-tab=${id} aria-current=${nav.tab === id ? 'page' : undefined} onClick=${() => go(id)}><${Icon} name=${icon}/><span>${label}</span></button>`;
-  return html`<nav class="tabbar" aria-label="Main navigation" style=${`--index:${index}`}>
+  // The veil blurs and fades whatever scrolls under and below the floating bar.
+  return html`<div class="tabbar-veil" aria-hidden="true"></div><nav class="tabbar" aria-label="Main navigation" style=${`--index:${index}`}>
     <span class="tabbar-thumb" aria-hidden="true"></span>
     ${item('home', 'Home', 'home')}${item('activity', 'Activity', 'list')}
     <button type="button" class="tab tab-add" data-action="add" aria-label="Add expense" onClick=${() => openAddExpense()}><span class="tab-add-orb"><${Icon} name="plus"/></span></button>

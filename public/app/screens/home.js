@@ -42,7 +42,7 @@ export function Home() {
     <section class="section">
       <div class="section-head"><h2>Recently</h2>${data.expenses.length > 0 && html`<button type="button" class="link" onClick=${() => go('activity')}>See all</button>`}</div>
       ${recent.length ? html`<div class="card list">${recent.map(e => html`<${ExpenseRow} key=${e.id} expense=${e}/>`)}</div>`
-        : data.expenses.length ? html`<div class="card card-pad"><${Empty} emoji="✅" title="All settled" text="Nothing open right now. Settled expenses and closed sheets are still in Activity and Sheets.">
+        : data.expenses.length ? html`<div class="card card-pad"><${Empty} emoji="✅" title=${sheet ? 'Nothing new yet' : 'All settled'} text=${sheet ? `${sheet.name} is open with nothing unsettled. Add an expense to get started.` : 'Nothing open right now. Settled expenses and closed sheets are still in Activity and Sheets.'}>
             <button type="button" class="btn btn-primary" onClick=${() => openAddExpense()}><${Icon} name="plus"/> Add an expense</button><//></div>`
         : html`<div class="card card-pad"><${Empty} emoji="🧾" title="Nothing yet" text="Your household’s expenses will appear here as soon as someone adds one.">
             <button type="button" class="btn btn-primary" onClick=${() => openAddExpense()}><${Icon} name="plus"/> Add an expense</button><//></div>`}

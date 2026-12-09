@@ -6,6 +6,7 @@ import {DayGroups, ExpenseRow, SheetMore} from '../common.js';
 import {group, coupleName, money, plural, rangeLabel} from '../format.js';
 import {journal, categoryChoices, orderedSheets} from '../derive.js';
 import {exportCSV} from '../flows/export.js';
+import {openAddExpense} from '../flows/expense.js';
 import {openPartPayments, partTotal} from '../../settlement-overview.js';
 
 export const emptyFilters = () => ({payer: '', creator: '', receipt: '', category: '', sheet: '', from: '', to: '', sort: 'newest'});
@@ -29,6 +30,7 @@ export function Activity() {
   const clear = () => { setQuery(''); setStatus('open'); setFilters(emptyFilters()); };
   // Part payments aren't expenses, but they change what the open expenses still cost, so Open and All mention them.
   const parts = status === 'settled' ? [] : openPartPayments(data.settlements, new Set(data.sheets.filter(s => !s.archived && (!filters.sheet || s.id === filters.sheet)).map(s => s.id)));
+  const openSheets = orderedSheets(data).filter(s => !s.archived);
   const nothingOpen = !shown.length && status === 'open' && !query.trim() && !active && data.expenses.length > 0;
   return html`<${Page} title="Activity" scrollKey="activity"
     actions=${html`<button type="button" class="nav-button" onClick=${() => exportCSV(shown)} disabled=${!shown.length} aria-label="Export shown expenses as CSV" data-action="export-results"><${Icon} name="download"/></button>`}>
@@ -42,8 +44,13 @@ export function Activity() {
     </div>
     ${shown.length > 0 && html`<div class="result-line"><span>${plural(shown.length, 'expense')} · <b>${money(summary.total)}</b></span><span>Your couple’s share <b>${money(summary.share)}</b></span></div>`}
     ${parts.length > 0 && html`<div class="result-line result-parts"><span>${plural(parts.length, 'part payment')} on open sheets · <b>${money(partTotal(parts))}</b> already off the balance</span><button type="button" class="link" data-action="part-payments" onClick=${() => present('payments')}>History</button></div>`}
-    ${nothingOpen ? html`<div class="card card-pad"><${Empty} emoji="✅" title="Nothing open" text="Every expense is settled. Earlier expenses are under Settled.">
-        <button type="button" class="btn btn-secondary" data-action="show-settled" onClick=${() => setStatus('settled')}>Show settled expenses</button><//></div>`
+    ${nothingOpen ? html`<div class="card card-pad">${openSheets.length
+        // An open sheet with nothing on it yet is still open: say so, and offer to add to it.
+        ? html`<${Empty} emoji="🗂️" title=${openSheets.length === 1 ? `${openSheets[0].name} is open` : `${openSheets.length} sheets are open`} text="Nothing has been added yet. Earlier expenses are under Settled.">
+            <button type="button" class="btn btn-primary" data-action="add-open" onClick=${() => openAddExpense(openSheets.length === 1 ? {sheet: openSheets[0].id} : undefined)}><${Icon} name="plus"/> Add an expense</button>
+            <button type="button" class="btn btn-secondary" data-action="show-settled" onClick=${() => setStatus('settled')}>Show settled expenses</button><//>`
+        : html`<${Empty} emoji="✅" title="Nothing open" text="Every expense is settled and every sheet is closed. Earlier expenses are under Settled.">
+            <button type="button" class="btn btn-secondary" data-action="show-settled" onClick=${() => setStatus('settled')}>Show settled expenses</button><//>`}</div>`
       : shown.length === 0 ? html`<div class="card card-pad"><${Empty} emoji=${data.expenses.length ? '🔎' : '🧾'} title=${data.expenses.length ? 'No matches' : 'No expenses yet'} text=${data.expenses.length ? 'Try a different search or clear your filters.' : 'Add an expense and it will show up here.'}>
         ${data.expenses.length > 0 && status !== 'all' && html`<button type="button" class="btn btn-primary" data-action="search-all" onClick=${() => setStatus('all')}>Search all expenses</button>`}
         ${data.expenses.length > 0 && html`<button type="button" class="btn btn-secondary" data-action="reset-filters" onClick=${clear}>Clear search and filters</button>`}<//></div>`

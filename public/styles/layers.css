@@ -27,7 +27,7 @@
   overflow-y: auto;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: calc(120px + var(--safe-bottom));
+  padding-bottom: calc(136px + var(--safe-bottom));
   scroll-padding-top: 80px;
 }
 .is-demo .page-scroll { padding-top: 0; }
@@ -99,6 +99,29 @@
   isolation: isolate;
 }
 .tabbar-thumb { display: none; }
+/* Content under and below the floating tab bar is blurred and faded into the
+   page colour, so it only reads clearly once it scrolls up above the bar. */
+.tabbar-veil {
+  position: fixed;
+  z-index: 29;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(116px + var(--safe-bottom));
+  pointer-events: none;
+  background: linear-gradient(to top, var(--bg) 0, var(--bg) calc(12px + var(--safe-bottom)), color-mix(in srgb, var(--bg) 78%, transparent) 60%, transparent);
+}
+/* Blur only behind and below the bar; the fade above it softens the edge. */
+.tabbar-veil::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(92px + var(--safe-bottom));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
 .tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 56px; min-width: 0; padding: 0; border: 0; background: none; color: var(--label-2); transition: color .2s; }
 .tab .icon { width: 24px; height: 24px; stroke-width: 1.9; }
 .tab span { font-size: .6875rem; font-weight: 800; letter-spacing: 0; }
