@@ -27,7 +27,7 @@ export function SettleSheet({sheetKey, sheetId}) {
       <span class="success-mark" aria-hidden="true"><${Icon} name="check"/></span>
       <h3>${done.partial ? 'Part payment recorded' : done.net ? 'Payment recorded' : 'Sheet closed'}</h3>
       ${done.partial ? html`<p>${coupleName(data.names, done.from)} paid ${money(done.cents)} to ${coupleName(data.names, done.to)}. <b>${money(done.left)}</b> is still to settle on <b>${done.name}</b>, which stays open.</p>`
-        : html`<p>${done.net ? `${coupleName(data.names, done.from)} paid ${money(Math.abs(done.net))} to ${coupleName(data.names, done.to)}.` : 'The balanced expenses are settled.'}${done.partPaid ? ` With ${money(done.partPaid)} paid earlier, the sheet is settled.` : ''} <b>${done.name}</b> is now in Archived.</p>`}
+        : html`<p>${done.net ? `${coupleName(data.names, done.from)} paid ${money(Math.abs(done.net))} to ${coupleName(data.names, done.to)}.` : 'The balanced expenses are settled.'}${done.partPaid ? ` With ${money(done.partPaid)} paid earlier, the sheet is settled.` : ''} <b>${done.name}</b> is now closed.</p>`}
       <div class="stack">
         <button type="button" class="btn btn-secondary btn-block" onClick=${() => shareText(done.summary, 'Settlement').catch(() => {})}><${Icon} name="share"/> Share summary</button>
         <button type="button" class="btn btn-primary btn-block" onClick=${() => closeSheet(sheetKey)}>Done</button>
@@ -102,8 +102,8 @@ export function SettleSheet({sheetKey, sheetId}) {
         </div>`)}
       </div>`}
       <p class="settle-note"><${Icon} name="info"/> ${partial
-        ? 'Records a part payment you’ve made outside the app — no money moves. The expenses and the sheet stay open, and the balance drops by this amount. You can reverse it later from Payments.'
-        : `Records a payment you’ve made outside the app — no money moves. ${open.length ? plural(open.length, 'expense') + ' will lock and the' : 'The'} sheet moves to Archived. You can reverse it later from Payments.`}</p>
+        ? 'Records a part payment you made outside the app. No money moves. The sheet stays open and the balance drops by this amount. You can undo this from Payments.'
+        : `Records a payment you made outside the app. No money moves. The sheet closes${open.length ? ` and its ${plural(open.length, 'expense')} lock` : ''}. You can undo this from Payments.`}</p>
       ${error && html`<p class="form-error" role="alert">${error}</p>`}
       <${SlideToConfirm} label=${slideLabel} onConfirm=${record} disabled=${busy || !!error || !ready}/>
       ${error && html`<button type="button" class="btn btn-quiet btn-block" onClick=${() => setError('')}>Try again</button>`}

@@ -99,7 +99,7 @@ function OpenSheets({data, title, rows, mine}) {
     <div class="section-head"><h2>${title}</h2><button type="button" class="link" onClick=${() => go('sheets')}>All sheets</button></div>
     <div class="card list">${rows.map(({sheet: s}) => {
       const {total, open} = sheetSummary(data, s.id), net = sheetOverview(data, s.id, mine).net;
-      const state = open.length ? plural(open.length, 'unsettled expense') : total ? 'All settled' : 'No expenses yet';
+      const state = open.length ? `${open.length} unsettled` : total ? 'All settled' : 'No expenses yet';
       return html`<div class="srow-wrap" key=${s.id}><button type="button" class="srow" data-view-sheet=${s.id} onClick=${() => push('sheet', {id: s.id})}>
         <span class="srow-icon" aria-hidden="true">${s.pinned ? '📌' : '🗂️'}</span>
         <span class="srow-text"><strong>${s.name}</strong><small>${rangeLabel(s)} · ${state}</small></span>

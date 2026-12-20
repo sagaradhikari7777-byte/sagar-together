@@ -46,15 +46,11 @@ button.card:active { transform: scale(.985); }
 button.row:active:not(:disabled) { background: var(--fill-2); }
 .row-icon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--fill); color: var(--label); }
 .row-icon .icon { width: 18px; height: 18px; }
-.row-icon-indigo, .row-icon-coral, .row-icon-teal, .row-icon-amber, .row-icon-purple, .row-icon-slate, .row-icon-green, .row-icon-blue { color: #fff; }
-.row-icon-indigo { background: #5457e6; }
-.row-icon-coral { background: #ef5f3c; }
-.row-icon-teal { background: #15a395; }
-.row-icon-amber { background: #f59e0b; }
-.row-icon-purple { background: #9b51e0; }
-.row-icon-slate { background: #6e6e78; }
-.row-icon-green { background: #16a34a; }
-.row-icon-blue { background: #1d74f5; }
+/* Settings icons: soft tinted tiles in the Cozy home palette, not bright iOS squares. */
+.row-icon-indigo { --ri: #8a5a83; } .row-icon-coral { --ri: #c35f36; } .row-icon-teal { --ri: #3f7f7a; } .row-icon-amber { --ri: #b07d22; }
+.row-icon-purple { --ri: #7a68a6; } .row-icon-slate { --ri: #7d6e62; } .row-icon-green { --ri: #4f7a63; } .row-icon-blue { --ri: #4f7397; }
+[class*="row-icon-"] { background: color-mix(in srgb, var(--ri) 14%, var(--surface)); color: var(--ri); }
+:root[data-theme=dark] [class*="row-icon-"] { background: color-mix(in srgb, var(--ri) 26%, var(--surface)); color: color-mix(in srgb, var(--ri) 55%, #fff); }
 .row > .avatar { margin-inline: 1px; }
 .row-text { display: grid; flex: 1; gap: 1px; min-width: 0; }
 .row-title { font-weight: 500; overflow-wrap: anywhere; }
@@ -175,11 +171,11 @@ button.row:active:not(:disabled) { background: var(--fill-2); }
 
 /* Payer → receiver */
 .flow { display: flex; align-items: flex-start; justify-content: center; gap: 8px; }
-.flow-end { display: grid; justify-items: center; gap: 6px; min-width: 0; max-width: 38%; }
-.flow-end small { font-size: .75rem; font-weight: 550; color: var(--label-2); text-align: center; overflow-wrap: anywhere; }
+.flow-end { display: grid; justify-items: center; gap: 6px; min-width: 0; max-width: 44%; }
+.flow-end small { max-width: 100%; overflow: hidden; font-size: .75rem; font-weight: 650; color: var(--label-2); text-align: center; white-space: nowrap; text-overflow: ellipsis; }
 .flow .pair i { width: 42px; height: 42px; font-size: .8125rem; }
 .flow .pair i + i { margin-left: -12px; }
-.flow-line { position: relative; display: grid; flex: 1; place-items: center; max-width: 110px; height: 42px; }
+.flow-line { position: relative; display: grid; flex: 1; place-items: center; min-width: 36px; max-width: 110px; height: 42px; }
 .flow-line i { position: absolute; top: 50%; right: 0; left: 0; height: 2px; margin-top: -1px; overflow: hidden; }
 .flow-line i::before { content: ""; position: absolute; top: 0; bottom: 0; left: -11px; right: 0; background: repeating-linear-gradient(90deg, var(--label-3) 0 6px, transparent 6px 11px); animation: flow 1s linear infinite; }
 .flow-line .icon { position: relative; width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: var(--surface); color: var(--label); stroke-width: 2.4; box-shadow: var(--card-shadow), inset 0 0 0 1px var(--separator); }
@@ -350,7 +346,7 @@ button.row:active:not(:disabled) { background: var(--fill-2); }
 }
 .welcome-brand { margin-top: 4px; font-size: 1.125rem; font-weight: 700; letter-spacing: -.03em; }
 .welcome-brand span { color: var(--b); }
-.welcome-title { font-size: clamp(2.25rem, 10.5vw, 3.1rem); font-weight: 750; line-height: 1.02; letter-spacing: -.048em; }
+.welcome-title { font-family: var(--serif); font-size: clamp(2.25rem, 10.5vw, 3.1rem); font-weight: 600; line-height: 1.04; letter-spacing: -.03em; }
 .welcome-title span { background: linear-gradient(100deg, var(--a), var(--b)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .welcome-title-sm { font-size: 1.75rem; }
 .welcome-copy { max-width: 340px; font-size: 1.0625rem; color: var(--label-2); }
@@ -391,7 +387,7 @@ button.row:active:not(:disabled) { background: var(--fill-2); }
 .amount-live.is-empty { color: var(--label-3); }
 .amount-live.is-invalid { color: var(--danger); }
 .amount-hint { margin-top: 4px; font-size: .8125rem; font-weight: 550; color: var(--label-3); }
-.amount-entry.is-editing .amount-hint { color: var(--accent); }
+.amount-entry.is-editing .amount-hint { color: var(--label-2); }
 
 .editor-form { display: grid; gap: 18px; }
 .form-section { display: grid; gap: 8px; }
@@ -427,7 +423,7 @@ button.field-row:active, label.field-row:active { background: var(--fill-2); }
 .person-pick, .split-pick { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px; padding: 0 6px; border: 0; border-radius: 14px; background: var(--fill-2); color: var(--label); font-size: .875rem; font-weight: 650; text-align: center; transition: background-color .15s, box-shadow .15s; }
 .person-pick { padding: 0 4px; color: var(--c-ink); }
 .person-pick > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.person-pick.is-selected, .split-pick.is-selected { background: var(--c-soft, var(--fill)); box-shadow: inset 0 0 0 2px var(--c, var(--label)); color: var(--c-ink, var(--label)); }
+.person-pick.is-selected, .split-pick.is-selected { background: var(--c-soft, var(--accent-soft)); box-shadow: inset 0 0 0 2px var(--c, var(--accent)); color: var(--c-ink, var(--accent)); }
 .keypad-dock { display: grid; gap: 8px; margin-bottom: 10px; animation: dock-in .22s var(--ease); }
 .keypad-bar { display: flex; align-items: center; justify-content: space-between; min-height: 32px; padding: 0 2px 0 4px; font-size: .8125rem; color: var(--label-3); }
 .keypad-bar .nav-text { padding: 4px 6px; }

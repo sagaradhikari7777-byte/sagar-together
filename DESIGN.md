@@ -31,7 +31,7 @@ Two couples, one household wallet. Since 2026-11-18 the look is **Cozy home** (S
 
 ## Principles
 
-1. **Colour is identity.** Indigo is couple A and coral is couple B. They appear wherever people do: avatars, dots, split bars, the fair-share bar, the payer → receiver flow, the aurora behind the app. Green means settled or money coming to you; amber means something waits; red is only for destructive actions.
+1. **Colour is identity.** Sage is couple A and terracotta is couple B. They appear wherever people do: avatars, dots, split bars, the fair-share bar, the payer → receiver flow, the aurora behind the app. Green means settled or money coming to you; amber means something waits; red is only for destructive actions.
 2. **One hero per screen.** Home has the wallet card; a sheet has its hero card; Settle has the amount. Everything else stays quiet.
 3. **Numbers first.** Amounts use tabular figures and are set in parts (small currency symbol, bold dollars, lighter cents). Screen readers get the plain amount.
 4. **Native feel.** Bottom sheets with a grabber and drag-to-dismiss, a custom keypad for amounts, swipe actions on rows, 44pt targets, 16px inputs so iOS never zooms, and the iPhone edge-back gesture in the installed app.
@@ -44,7 +44,8 @@ Two couples, one household wallet. Since 2026-11-18 the look is **Cozy home** (S
 - **Text:** `--label`, `--label-2`, `--label-3`.
 - **Meaning:** `--accent`/`--positive`, `--caution`, `--danger`, each with a `-soft` tint.
 - **People:** `--a` and `--b` with `-soft` and `-ink`. `.couple-a` / `.couple-b` expose them as `--c`, `--c-soft` and `--c-ink` to children.
-- **Categories:** `.tone-*` classes set `--t`, used by emoji glyphs, ribbons and bars.
+- **Categories:** `.tone-*` classes set `--t`, used by emoji glyphs, ribbons and bars. The tones are softened, earthy versions of the iOS colours so they sit on cream and cocoa.
+- **Settings icons:** `.row-icon-*` set `--ri`; tiles are a soft tint of it with the icon in the tone, never a bright solid square.
 - **Glass:** `--glass`, `--glass-strong`, `--glass-edge`, `--glass-shadow` (navigation layer only).
 - **Aurora:** `--aurora-a`, `--aurora-b`, `--aurora-c` tint the static background wash.
 - **Shape and motion:** `--r-control`, `--r-inner`, `--r-card`; `--spring` (a `linear()` spring) and `--ease`.
@@ -53,7 +54,7 @@ Dark mode redefines the same tokens under `:root[data-theme=dark]`; cards swap s
 
 ## Type
 
-Geist variable, served from `/fonts` (OFL).
+Nunito (text) and Fraunces (titles, section headings, big amounts), variable fonts served from `/fonts` (OFL). Headings use `text-wrap: balance` and sentences `text-wrap: pretty`, so no line ends on one lonely word.
 
 | Role | Size | Weight |
 | --- | --- | --- |
@@ -75,14 +76,14 @@ Geist variable, served from `/fonts` (OFL).
 - **SlideToConfirm:** drag the knob to record; keyboard and assistive tech activate it directly.
 - **Keypad:** digits, decimal, ÷ × − + and delete (long-press clears). Amounts are exact cents via `amount-calculator.js`.
 - **CategoryGlyph / MerchantMark:** emoji tiles tinted by category; gradient monograms hued from the merchant name.
-- **Row / Group:** inset-grouped settings lists with coloured icon tiles; **ExpenseRow** shows who paid and your couple's effect (lent in green, owe in amber, Not shared, Settled) and swipes left for Edit / Delete; **DayGroups** is one card with day headings inside.
+- **Row / Group:** inset-grouped settings lists with softly tinted icon tiles; **ExpenseRow** shows who paid and your couple's effect (lent in green, owe in amber, Not shared, Settled) and swipes left for Edit / Delete; **DayGroups** is one card with day headings inside.
 - **Segmented:** sliding thumb; **Pill**, **Avatar**, **CouplePair**, **Empty**.
 
 ## Screens
 
 - **Home:** greeting and household name; wallet card with Settle up (with one open sheet, its foot links to that sheet with spend and days left; the sheet card with a days-left ring and category ribbon appears only when several sheets are open); draft banner; "Coming up" bills rail; recent activity (open expenses only, or "All settled").
-- **Activity:** search, Open (the default) / Settled / All, filters sheet, result total with couple share, day-grouped expenses, CSV export of the results.
-- **Sheets:** open sheet cards (progress meter, spent / unsettled / balance) and the Archived list. A sheet page has a compact hero card (total, status, ring, fair-share bar, one-line who pays), then Expenses / Insights / Payments; the Open / Settled filter appears only when a sheet holds both.
+- **Activity:** search, Open (the default) / Settled / All, filters sheet, result total with couple share, results grouped by sheet then day, and a labelled Export button for a CSV of the results.
+- **Sheets:** open sheet cards (progress meter, spent / unsettled / balance) and the Closed list. Sheet dates are as short as they can be ("11–24 Dec", the year only when it isn't this one). A sheet page has a compact hero card (total, status, ring, fair-share bar, one-line who pays), then Expenses / Insights / Payments; the Open / Settled filter appears only when a sheet holds both.
 - **Household:** both couples' people, Edit names and Invite, then Money, Lists, Preferences (expense defaults, Appearance) and Access & data, and sign out.
 - **Add (sheet):** the amount at the top (tap to enter it on the docked calculator keypad), then labelled sections with every option visible: Expense details (merchant and shortcuts, category, date, sheet), Payment & split (person and split buttons, live preview) and Extra details (description, receipt). One Save.
 - **Settle (sheet):** choose a sheet when several have balances, review with flow and couple comparison, slide to record, success.

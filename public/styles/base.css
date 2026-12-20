@@ -147,9 +147,10 @@
 .couple-b { --c: var(--b); --c-soft: var(--b-soft); --c-ink: var(--b-ink); }
 
 /* Category tones */
-.tone-green { --t: #34c759; } .tone-orange { --t: #ff9500; } .tone-brown { --t: #a2845e; } .tone-blue { --t: #0a84ff; }
-.tone-teal { --t: #30b0c7; } .tone-amber { --t: #ffb000; } .tone-purple { --t: #af52de; } .tone-pink { --t: #ff2d55; }
-.tone-yellow { --t: #ffcc00; } .tone-red { --t: #ff3b30; } .tone-rose { --t: #ff6482; } .tone-sky { --t: #5ac8fa; } .tone-slate { --t: #8e8e93; }
+/* Category colours, softened to sit with cream paper and cocoa. */
+.tone-green { --t: #5f9a6c; } .tone-orange { --t: #e08a3c; } .tone-brown { --t: #a2845e; } .tone-blue { --t: #5286c2; }
+.tone-teal { --t: #3e9aa3; } .tone-amber { --t: #dca23a; } .tone-purple { --t: #9a72c0; } .tone-pink { --t: #d65b7d; }
+.tone-yellow { --t: #e2b73c; } .tone-red { --t: #d4553f; } .tone-rose { --t: #e07d91; } .tone-sky { --t: #62a8d0; } .tone-slate { --t: #8f8378; }
 
 /* ───────── Base ───────── */
 *, *::before, *::after { box-sizing: border-box; }
@@ -169,6 +170,10 @@ button, input, select, textarea { font: inherit; color: inherit; letter-spacing:
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button:disabled { cursor: default; opacity: .4; }
 h1, h2, h3, p { margin: 0; }
+/* No lonely last words: headings balance, sentences avoid orphans. */
+h1, h2, h3 { text-wrap: balance; }
+p, small, .compare-head { text-wrap: pretty; }
+.hero-owe { text-wrap: balance; }
 a { color: var(--accent); }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
@@ -246,6 +251,9 @@ a { color: var(--accent); }
 :root[data-theme=dark] .nav-button-accent { background: var(--primary); color: var(--primary-ink); }
 .nav-button .icon { width: 20px; height: 20px; stroke-width: 2.2; }
 .nav-button-accent { background: var(--primary); color: var(--primary-ink); box-shadow: none; }
+.nav-button-label { display: inline-flex; gap: 6px; width: auto; padding: 0 14px 0 11px; border-radius: 999px; font-size: .875rem; font-weight: 700; }
+.nav-button-label .icon { width: 18px; height: 18px; }
+.nav-button-label:disabled { opacity: .45; }
 .nav-text { padding: 8px 4px; border: 0; background: none; color: var(--accent); font-size: 1rem; font-weight: 500; }
 .nav-text-strong { font-weight: 650; }
 

@@ -55,7 +55,19 @@ function describeDay(iso, now) {
     ? formatDate('day', {weekday: 'short', day: 'numeric', month: 'short'}, at(iso))
     : formatDate('day-year', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'}, at(iso));
 }
-export const rangeLabel = sheet => sheet ? `${shortDate(sheet.start)} – ${sheet.end ? longDate(sheet.end) : 'ongoing'}` : '';
+/**
+ * A sheet's dates, as short as they can be: "11–24 Dec" within a month,
+ * "27 Nov – 10 Dec" across months, with the year only when it isn't this one.
+ */
+export function rangeLabel(sheet) {
+  if (!sheet) return '';
+  const {start, end} = sheet;
+  if (!end) return `${shortDate(start)} – ongoing`;
+  const year = today().slice(0, 4), endLabel = end.slice(0, 4) === year ? shortDate(end) : longDate(end);
+  if (start.slice(0, 4) !== end.slice(0, 4)) return `${longDate(start)} – ${longDate(end)}`;
+  if (start.slice(0, 7) === end.slice(0, 7) && start !== end) return `${Number(start.slice(8, 10))}–${endLabel}`;
+  return start === end ? endLabel : `${shortDate(start)} – ${endLabel}`;
+}
 export const stamp = cached(iso => formatDate('stamp', {dateStyle: 'medium', timeStyle: 'short'}, new Date(iso)));
 /** Today's date as digits, e.g. 17/10/2026. */
 export const numericToday = () => formatDate('numeric', {}, new Date());

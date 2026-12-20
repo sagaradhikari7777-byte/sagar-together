@@ -37,7 +37,7 @@ export function Sheets() {
       <div class="card list">${archived.map(s => {
         const st = sheetState(data, s);
         return html`<div class="srow-wrap" key=${s.id}><button type="button" class="srow" data-view-sheet=${s.id} onClick=${() => push('sheet', {id: s.id})}>
-          <span class="srow-icon" aria-hidden="true">🗄️</span>
+          <span class="srow-icon" aria-hidden="true">✅</span>
           <span class="srow-text"><strong>${s.name}</strong><small>${rangeLabel(s)}</small></span>
           <span class="srow-end"><b>${money(st.total)}</b><small>${plural(st.items.length, 'expense')}</small></span>
         </button><${SheetMore} sheet=${s}/></div>`;

@@ -33,7 +33,7 @@ export function Activity() {
   const openSheets = orderedSheets(data).filter(s => !s.archived);
   const nothingOpen = !shown.length && status === 'open' && !query.trim() && !active && data.expenses.length > 0;
   return html`<${Page} title="Activity" scrollKey="activity"
-    actions=${html`<button type="button" class="nav-button" onClick=${() => exportCSV(shown)} disabled=${!shown.length} aria-label="Export shown expenses as CSV" data-action="export-results"><${Icon} name="download"/></button>`}>
+    actions=${html`<button type="button" onClick=${() => exportCSV(shown)} disabled=${!shown.length} class="nav-button nav-button-label" aria-label="Export shown expenses as CSV" data-action="export-results"><${Icon} name="download"/><span aria-hidden="true">Export</span></button>`}>
     <div class="searchbar">
       <label class="search"><${Icon} name="search"/><input id="search" ref=${search} type="search" placeholder="Merchant, person or amount" aria-label="Search expenses" value=${query} onInput=${e => setQuery(e.currentTarget.value)} autocomplete="off"/>
         ${query && html`<button type="button" class="search-clear" onClick=${() => { setQuery(''); search.current?.focus(); }} aria-label="Clear search"><${Icon} name="x-circle"/></button>`}</label>
