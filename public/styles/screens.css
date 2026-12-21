@@ -13,7 +13,7 @@ button.card:active { transform: scale(.985); }
 .list { overflow: hidden; }
 .section { display: grid; gap: 10px; margin-top: 14px; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 6px; }
-.section-head h2 { font-family: var(--serif); font-size: 1.3125rem; font-weight: 600; letter-spacing: -.01em; }
+.section-head h2 { font-family: var(--serif); font-size: 1.25rem; font-weight: 700; letter-spacing: -.02em; }
 .eyebrow { font-size: .75rem; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--label-3); }
 .fineprint { margin: 16px 0 4px; font-size: .8125rem; color: var(--label-3); text-align: center; }
 .fineprint a { color: var(--label-2); }
@@ -46,9 +46,9 @@ button.card:active { transform: scale(.985); }
 button.row:active:not(:disabled) { background: var(--fill-2); }
 .row-icon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--fill); color: var(--label); }
 .row-icon .icon { width: 18px; height: 18px; }
-/* Settings icons: soft tinted tiles in the Cozy home palette, not bright iOS squares. */
-.row-icon-indigo { --ri: #8a5a83; } .row-icon-coral { --ri: #c35f36; } .row-icon-teal { --ri: #3f7f7a; } .row-icon-amber { --ri: #b07d22; }
-.row-icon-purple { --ri: #7a68a6; } .row-icon-slate { --ri: #7d6e62; } .row-icon-green { --ri: #4f7a63; } .row-icon-blue { --ri: #4f7397; }
+/* Settings icons: soft tinted tiles with the icon in its colour. */
+.row-icon-indigo { --ri: #6366f1; } .row-icon-coral { --ri: #f97316; } .row-icon-teal { --ri: #14b8a6; } .row-icon-amber { --ri: #f59e0b; }
+.row-icon-purple { --ri: #a855f7; } .row-icon-slate { --ri: #64748b; } .row-icon-green { --ri: #22c55e; } .row-icon-blue { --ri: #3b82f6; }
 [class*="row-icon-"] { background: color-mix(in srgb, var(--ri) 14%, var(--surface)); color: var(--ri); }
 :root[data-theme=dark] [class*="row-icon-"] { background: color-mix(in srgb, var(--ri) 26%, var(--surface)); color: color-mix(in srgb, var(--ri) 55%, #fff); }
 .row > .avatar { margin-inline: 1px; }
@@ -109,26 +109,48 @@ button.row:active:not(:disabled) { background: var(--fill-2); }
 .day-head span:last-child { color: var(--label-3); font-variant-numeric: tabular-nums; }
 
 /* ───────── Home · balance card ───────── */
-/* Cozy home: a warm rounded card (no gradient) holding the open sheet as a
-   tag, who owes whom, the amount in Fraunces, a bar of what each couple
-   paid, and a full-width Settle up. */
-.ledger { display: grid; justify-items: start; padding: 18px 20px 20px; border-radius: 30px; background: var(--surface-2); color: var(--label); }
-.ledger-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-bottom: 14px; padding: 0 10px 0 12px; border: 0; border-radius: 999px; background: var(--surface); color: var(--label-2); font-size: .8125rem; font-weight: 800; }
-.ledger-tag .icon { width: 15px; height: 15px; }
-.ledger-tag .icon:last-child { width: 14px; height: 14px; stroke-width: 2.6; opacity: .7; }
-.ledger-tag:active { opacity: .7; }
-.ledger-label { font-size: 1rem; font-weight: 700; color: var(--label-2); }
-.ledger-label b { color: var(--label); font-weight: 800; }
-.ledger .amount-hero { margin: 6px 0 16px; font-size: clamp(3.25rem, 15vw, 3.75rem); }
-.ledger .amount-cur, .ledger .amount-dec { opacity: 1; color: var(--label-2); font-weight: 500; }
-.ledger.is-owed .amount-hero { color: var(--positive); }
-.ledger-bar { display: flex; gap: 6px; width: 100%; height: 12px; }
-.ledger-bar > i { flex: 0 0 calc(var(--w) - 3px); min-width: 0; border-radius: 6px; background: var(--c); transition: flex-basis .8s var(--ease); }
-.ledger-legend { display: flex; justify-content: space-between; gap: 8px; width: 100%; margin-top: 10px; font-size: .875rem; font-weight: 700; color: var(--label-2); }
-.ledger-legend > span { display: flex; align-items: center; white-space: nowrap; }
-.ledger-legend b { margin-left: 4px; color: var(--label); font-weight: 800; font-variant-numeric: tabular-nums; }
-.ledger-meta { margin-top: 6px; font-size: .875rem; font-weight: 800; color: var(--label-2); }
-.ledger-cta { margin-top: 18px; }
+/* Home, Copilot style: a spend card with a running line, a compact balance
+   card with Settle up beside the amount, and category rings. */
+.card.spend { display: grid; gap: 2px; width: 100%; padding: 16px 16px 12px; border: 0; color: var(--label); text-align: left; }
+.spend:active { transform: scale(.99); }
+.spend-head { display: flex; justify-content: space-between; gap: 10px; font-size: .875rem; font-weight: 600; color: var(--label-2); }
+.spend-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.spend-total small { font-size: .875rem; font-weight: 600; color: var(--label-2); }
+.spend-total small.is-under { color: var(--positive); }
+.spend-total small.is-over { color: var(--caution); }
+.spend-line { display: block; width: 100%; height: 84px; margin-top: 8px; overflow: visible; }
+.spend-before { fill: none; stroke: var(--fill-strong); stroke-width: 2; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
+.spend-now { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.spend-fill { fill: var(--accent-soft); stroke: none; }
+.spend-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.spend-axis { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: .75rem; font-weight: 500; color: var(--label-3); }
+.spend-key { display: inline-flex; align-items: center; gap: 6px; }
+.spend-key i { width: 16px; border-top: 2px dashed var(--fill-strong); }
+
+.card.balance { display: grid; gap: 10px; padding: 16px; }
+.balance-row { display: flex; align-items: center; gap: 12px; }
+.balance-text { flex: 1; min-width: 0; }
+.balance-label { font-size: .875rem; font-weight: 600; color: var(--label-2); }
+.balance .amount-lg { color: var(--label); }
+.balance.is-owed .amount-lg { color: var(--positive); }
+.balance-cta { flex: none; min-height: 42px; padding: 0 18px; border-radius: 999px; background: var(--label); color: var(--bg); font-size: .9375rem; }
+.balance-bar { display: flex; gap: 4px; height: 8px; }
+.balance-bar > i { flex: 0 0 calc(var(--w) - 2px); min-width: 0; border-radius: 4px; background: var(--c); transition: flex-basis .8s var(--ease); }
+.balance-legend { display: flex; justify-content: space-between; gap: 8px; font-size: .8125rem; font-weight: 500; color: var(--label-2); }
+.balance-legend > span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.balance-legend .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.balance-legend b { color: var(--label); font-weight: 650; font-variant-numeric: tabular-nums; }
+.balance-meta { font-size: .8125rem; color: var(--label-3); }
+
+.card.rings { padding: 14px 16px 16px; }
+.rings-head { display: flex; justify-content: space-between; align-items: center; font-size: .875rem; font-weight: 600; color: var(--label-2); }
+.rings-head .link { padding: 2px 0; font-size: .875rem; }
+.rings-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.ring-cat { display: grid; justify-items: center; gap: 2px; min-width: 0; text-align: center; }
+.ring-dial { display: grid; place-items: center; width: 58px; height: 58px; margin-bottom: 6px; border-radius: 50%; background: conic-gradient(var(--t) var(--p), var(--fill) 0); }
+.ring-dial > span { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--surface); font-family: var(--emoji); font-size: 1.25rem; }
+.ring-cat b { font-size: .875rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ring-cat small { max-width: 100%; overflow: hidden; font-size: .75rem; font-weight: 500; color: var(--label-2); white-space: nowrap; text-overflow: ellipsis; }
 
 /* Coming-up bills as plain rows. */
 .bill-row { min-height: 60px; }
@@ -136,8 +158,8 @@ button.row:active:not(:disabled) { background: var(--fill-2); }
 .bill-row-text strong { overflow: hidden; font-size: .9375rem; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
 .bill-row-amount { font-weight: 600; }
 
-/* The welcome screen's example balance: a sage card in the Cozy home colours. */
-.wallet { position: relative; display: grid; gap: 2px; padding: 18px; overflow: hidden; border-radius: 30px; isolation: isolate; color: #fff; background: linear-gradient(150deg, #3f6a53 0%, #4f7a63 55%, #6a8f72 100%); box-shadow: 0 24px 44px -22px rgb(63 106 83 / .5); }
+/* The welcome screen's example balance: a violet card in the app's accent. */
+.wallet { position: relative; display: grid; gap: 2px; padding: 18px; overflow: hidden; border-radius: 30px; isolation: isolate; color: #fff; background: linear-gradient(150deg, #4f3fe0 0%, #6b5cff 55%, #8b7dff 100%); box-shadow: 0 24px 44px -22px rgb(79 63 224 / .5); }
 .wallet-sheen { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; }
 .wallet-sheen::before { content: ""; position: absolute; top: 0; bottom: 0; left: -45%; width: 45%; background: linear-gradient(105deg, transparent, rgb(255 255 255 / .1), transparent); animation: sheen 10s ease-in-out infinite; }
 @keyframes sheen { 0%, 55% { transform: translateX(0); } 100% { transform: translateX(360%); } }
@@ -150,10 +172,10 @@ button.row:active:not(:disabled) { background: var(--fill-2); }
 .wallet .fair-legend { color: rgb(255 255 255 / .78); }
 .wallet .fair-legend b { color: #fff; }
 .wallet .fair-tick { top: -4px; bottom: -4px; background: #fff; box-shadow: 0 0 0 2px rgb(0 0 0 / .18); }
-.wallet .fair-a { background: #c7c9ff; }
+.wallet .fair-a { background: #bcd6ff; }
 .wallet .fair-b { background: #ffc2ae; }
-.wallet .couple-a { --c: #6366f1; }
-.wallet .couple-b { --c: #f5704f; }
+.wallet .couple-a { --c: #3b82f6; }
+.wallet .couple-b { --c: #f97316; }
 .wallet .pair i { box-shadow: 0 0 0 1.5px rgb(255 255 255 / .9); }
 
 /* Who paid against the fair share */
@@ -391,7 +413,7 @@ button.row:active:not(:disabled) { background: var(--fill-2); }
 
 .editor-form { display: grid; gap: 18px; }
 .form-section { display: grid; gap: 8px; }
-.form-section-title { padding: 0 6px; font-family: var(--serif); font-size: 1.1875rem; font-weight: 600; letter-spacing: -.005em; color: var(--label); }
+.form-section-title { padding: 0 6px; font-family: var(--serif); font-size: 1.125rem; font-weight: 700; letter-spacing: -.02em; color: var(--label); }
 .form-card { overflow: hidden; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--card-shadow); }
 :root[data-theme=dark] .form-card { box-shadow: inset 0 0 0 .5px var(--separator); }
 .form-card-pad { display: grid; gap: 10px; padding: 14px; }
@@ -485,7 +507,7 @@ img.receipt-image { display: block; width: 100%; max-height: 320px; object-fit: 
 :root[data-theme=dark] .tile { box-shadow: inset 0 0 0 .5px var(--separator); }
 .tile:active { transform: scale(.96); }
 .tile .glyph { margin-bottom: 6px; }
-.tile strong { font-size: .875rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.tile strong { font-size: .8125rem; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; overflow-wrap: break-word; hyphens: auto; }
 .tile small { font-size: .6875rem; color: var(--label-3); }
 .tile.is-selected { box-shadow: inset 0 0 0 2px var(--accent); }
 .tile-check { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; }

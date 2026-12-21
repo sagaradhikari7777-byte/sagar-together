@@ -166,14 +166,14 @@ test('Home has a one-tap light/dark toggle that saves the choice', () => {
   assert.match(sources['app/store.js'], /localStorage\.setItem\('together-theme', theme\)/);
 });
 
-test('design tokens, couple identity, the floating tab bar and reduced motion stay defined', () => {
+test('design tokens, couple identity, the tab bar and reduced motion stay defined', () => {
   for (const token of ['--bg', '--surface', '--sheet', '--label', '--accent', '--a', '--b', '--glass', '--r-card', '--spring'])
     assert.match(css, new RegExp(`\\s${token}:`), token + ' token');
   assert.match(css, /:root\[data-theme=dark\] \{/);
   assert.match(css, /\.couple-a \{ --c: var\(--a\);/);
   assert.match(css, /\.tabbar \{[^}]*background: var\(--bar\)/);
-  assert.match(css, /:root\[data-theme=dark\] \{[^}]*--primary: #e8875a/);
-  assert.match(css, /font-family: "Fraunces"/);
+  assert.match(css, /:root\[data-theme=dark\] \{[^}]*--primary: #8b80ff/);
+  assert.match(css, /font-family: "Inter"/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
 });
 

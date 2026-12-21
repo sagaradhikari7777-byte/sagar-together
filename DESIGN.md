@@ -1,39 +1,39 @@
 ---
 name: Together
-description: Cozy home. A warm, friendly household notebook: cream paper and a soft serif in light, warm cocoa in dark. Each couple has its own colour.
+description: Copilot style. A clean, data-forward money dashboard: soft grey canvas, white cards, Inter throughout, a violet accent, blue and orange couples.
 colors:
-  canvas: "#fbf6ee"
+  canvas: "#f5f5f7"
   surface: "#ffffff"
-  surface-2: "#f3e8d8"
-  label: "#2b211b"
-  accent: "#c35f36"
-  couple-a: "#4f7a63"
-  couple-b: "#c35f36"
-  dark-canvas: "#16110e"
-  dark-surface: "#221b16"
-  dark-accent: "#e8875a"
+  label: "#16161a"
+  accent: "#6b5cff"
+  couple-a: "#3b82f6"
+  couple-b: "#f97316"
+  dark-canvas: "#0d0d10"
+  dark-surface: "#18181d"
+  dark-accent: "#8b80ff"
 typography:
-  family: "Nunito for text, Fraunces for titles and big amounts (both self-hosted variable fonts)"
+  family: "Inter (self-hosted variable font) for everything"
   body: "16px / 1.45"
   input: "16px minimum"
 rounded:
-  control: "14px"
-  inner: "16px"
+  control: "16px"
+  inner: "18px"
   card: "24px"
-  wallet: "30px"
   sheet: "34px"
   pill: "999px"
 ---
 
 # Together
 
-Two couples, one household wallet. Since 2026-11-18 the look is **Cozy home** (Sagar picked it from four options on 2026-11-18, after rejecting the 2026-11-12 Calm ledger/Night look). Light mode is cream paper (`#fbf6ee`) with white cards and warm brown ink; dark mode is warm cocoa (`#16110e`). Titles, section headings and big amounts use the Fraunces serif; everything else uses Nunito, mostly at bold weights. Couple A is sage, couple B is terracotta, and terracotta is also the primary action colour. Buttons are pills, cards are rounded (24px, the Home balance card 30px), and the tab bar floats as a rounded pill with a round + in the middle. New expense asks plain questions ("What was it?", "Who paid?", "How do we split it?", "Anything else?").
+Two couples, one household wallet. Since 2026-12-21 the look is **Copilot style**: Sagar picked it from ten mockups (project files redesign-3/ and redesign-4/, his pick was `f5-copilot`), after Cozy home (2026-11-18) felt unchanged by polish. Light mode is a soft grey canvas (`#f5f5f7`) with white cards; dark mode is near-black (`#0d0d10`) with charcoal cards. Inter is the only typeface: bold and tightly spaced for titles and big amounts, regular for text. The accent and every primary button is violet; couple A is blue and couple B is orange. Amounts are one plain figure ("$408.45"), with no superscript dollar or small cents. The tab bar is a full-width translucent strip with a rounded-square violet + in the middle.
+
+Home is a dashboard: a **spend card** (the current sheet's total, how it compares with the sheet before at the same point, and a running line of both, the earlier one dashed), a **balance card** (who owes whom, the amount, Settle up beside it, and a bar of what each couple paid), **category rings** (the top four categories, each ring filled to its share), then the draft banner, open sheets, Coming up bills and Recently.
 
 ## Principles
 
-1. **Colour is identity.** Sage is couple A and terracotta is couple B. They appear wherever people do: avatars, dots, split bars, the fair-share bar, the payer → receiver flow, the aurora behind the app. Green means settled or money coming to you; amber means something waits; red is only for destructive actions.
+1. **Colour is identity.** Blue is couple A and orange is couple B. They appear wherever people do: avatars, dots, split bars, the fair-share bar, the payer → receiver flow, the aurora behind the app. Green means settled or money coming to you; amber means something waits; red is only for destructive actions.
 2. **One hero per screen.** Home has the wallet card; a sheet has its hero card; Settle has the amount. Everything else stays quiet.
-3. **Numbers first.** Amounts use tabular figures and are set in parts (small currency symbol, bold dollars, lighter cents). Screen readers get the plain amount.
+3. **Numbers first.** Amounts use tabular figures and read as one plain figure. Screen readers get the plain amount.
 4. **Native feel.** Bottom sheets with a grabber and drag-to-dismiss, a custom keypad for amounts, swipe actions on rows, 44pt targets, 16px inputs so iOS never zooms, and the iPhone edge-back gesture in the installed app.
 5. **Deliberate money actions.** Recording a payment is a slide, not a tap. Destructive actions always confirm.
 6. **Quick, then still.** Sheets rise a short way and fade in as one piece; the tab thumb and segmented controls use a spring curve. Only transform and opacity animate, and only the wallet sheen and the dashed payment flow loop. Everything stops under `prefers-reduced-motion`.
@@ -54,7 +54,7 @@ Dark mode redefines the same tokens under `:root[data-theme=dark]`; cards swap s
 
 ## Type
 
-Nunito (text) and Fraunces (titles, section headings, big amounts), variable fonts served from `/fonts` (OFL). Headings use `text-wrap: balance` and sentences `text-wrap: pretty`, so no line ends on one lonely word.
+Inter, a variable font served from `/fonts` (OFL); `--serif` is kept as the name of the title/amount stack but now points to Inter. Headings use `text-wrap: balance` and sentences `text-wrap: pretty`, so no line ends on one lonely word.
 
 | Role | Size | Weight |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ Nunito (text) and Fraunces (titles, section headings, big amounts), variable fon
 
 - **Page:** large title that collapses into a glass top bar on scroll. The four tabs stay mounted, so each keeps its scroll and state.
 - **Sheet:** a native `<dialog>` presented as a bottom sheet (a centred card on wide screens), opened before its first paint so it appears whole. Every sheet has a visible close; Escape, backdrop and drag close it through navigation so unsaved work can intercept.
-- **Balance card:** Home's hero (`.ledger`), a warm `--surface-2` card with no gradient. It has a tag naming the open sheet and days left (it opens the sheet), "You owe Nabin & Sujata", the amount in Fraunces, a two-part bar of what each couple paid in couple colours, a "spent together" line, and a full-width Settle up. Coming-up bills are plain rows. The welcome screen's example keeps the `.wallet` card, now in sage.
+- **Spend card / balance card / category rings:** Home's dashboard (`.spend`, `.balance`, `.rings` in screens.css; `spendCurve` in derive.js). The welcome screen's example keeps the `.wallet` card, now in violet.
 - **FairShareBar:** what each couple paid, with a tick at couple A's fair share. The gap between bar and tick is the debt.
 - **Flow:** payer couple → receiver couple with stacked initials.
 - **SlideToConfirm:** drag the knob to record; keyboard and assistive tech activate it directly.
@@ -81,7 +81,7 @@ Nunito (text) and Fraunces (titles, section headings, big amounts), variable fon
 
 ## Screens
 
-- **Home:** greeting and household name; wallet card with Settle up (with one open sheet, its foot links to that sheet with spend and days left; the sheet card with a days-left ring and category ribbon appears only when several sheets are open); draft banner; "Coming up" bills rail; recent activity (open expenses only, or "All settled").
+- **Home:** greeting and household name; spend card for the current sheet (opens it); balance card with Settle up; draft banner; category rings (See all opens the sheet's Insights); open sheets as rows ("Also open" when several); Coming up bills; Recently (open expenses only, or "All settled").
 - **Activity:** search, Open (the default) / Settled / All, filters sheet, result total with couple share, results grouped by sheet then day, and a labelled Export button for a CSV of the results.
 - **Sheets:** open sheet cards (progress meter, spent / unsettled / balance) and the Closed list. Sheet dates are as short as they can be ("11–24 Dec", the year only when it isn't this one). A sheet page has a compact hero card (total, status, ring, fair-share bar, one-line who pays), then Expenses / Insights / Payments; the Open / Settled filter appears only when a sheet holds both.
 - **Household:** both couples' people, Edit names and Invite, then Money, Lists, Preferences (expense defaults, Appearance) and Access & data, and sign out.

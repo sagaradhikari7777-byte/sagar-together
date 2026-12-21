@@ -27,7 +27,7 @@
   overflow-y: auto;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: calc(136px + var(--safe-bottom));
+  padding-bottom: calc(96px + var(--safe-bottom));
   scroll-padding-top: 80px;
 }
 .is-demo .page-scroll { padding-top: 0; }
@@ -55,7 +55,7 @@
 .topbar-actions { justify-content: flex-end; }
 .page-head { padding: 0 var(--gutter) 14px; margin-top: -4px; }
 .page-eyebrow { margin-bottom: 2px; font-size: .9375rem; font-weight: 700; color: var(--label-2); }
-.page-title { font-family: var(--serif); font-size: 2.125rem; font-weight: 600; line-height: 1.1; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.page-title { font-family: var(--serif); font-size: 2rem; font-weight: 700; line-height: 1.1; letter-spacing: -.03em; overflow-wrap: anywhere; }
 .page-body { display: grid; gap: 14px; padding: 0 var(--gutter); }
 
 .demo-banner {
@@ -84,55 +84,47 @@
 .tabbar {
   position: fixed;
   z-index: 30;
-  bottom: calc(12px + var(--safe-bottom));
-  left: 50%;
+  bottom: 0;
+  left: 0;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: center;
-  width: min(420px, calc(100% - 28px));
-  height: 72px;
-  padding: 0 8px;
-  border-radius: 999px;
+  width: 100%;
+  height: calc(64px + var(--safe-bottom));
+  padding: 0 max(8px, calc((100% - 480px) / 2)) var(--safe-bottom);
   background: var(--bar);
-  box-shadow: var(--glass-shadow);
-  transform: translateX(-50%);
+  box-shadow: inset 0 1px 0 var(--separator);
   isolation: isolate;
 }
 .tabbar-thumb { display: none; }
-/* Content under and below the floating tab bar is blurred and faded into the
-   page colour, so it only reads clearly once it scrolls up above the bar. */
+/* The bar is a full-width strip; the veil sits behind it and blurs whatever scrolls underneath. */
 .tabbar-veil {
   position: fixed;
   z-index: 29;
   right: 0;
   bottom: 0;
   left: 0;
-  height: calc(116px + var(--safe-bottom));
+  height: calc(64px + var(--safe-bottom));
   pointer-events: none;
-  background: linear-gradient(to top, var(--bg) 0, var(--bg) calc(12px + var(--safe-bottom)), color-mix(in srgb, var(--bg) 78%, transparent) 60%, transparent);
 }
-/* Blur only behind and below the bar; the fade above it softens the edge. */
 .tabbar-veil::before {
   content: "";
   position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: calc(92px + var(--safe-bottom));
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  inset: 0;
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
 }
-.tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 56px; min-width: 0; padding: 0; border: 0; background: none; color: var(--label-2); transition: color .2s; }
+.tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 58px; min-width: 0; padding: 0; border: 0; background: none; color: var(--label-2); transition: color .2s; }
 .tab .icon { width: 24px; height: 24px; stroke-width: 1.9; }
-.tab span { font-size: .6875rem; font-weight: 800; letter-spacing: 0; }
-.tab.is-active { color: var(--label); }
+.tab span { font-size: .6875rem; font-weight: 600; letter-spacing: 0; }
+.tab.is-active { color: var(--accent); }
 .tab.is-active .icon { stroke-width: 2.4; }
 .tab-add-orb {
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
   background: var(--primary);
   color: var(--primary-ink);
   box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--primary) 80%, transparent);
@@ -280,7 +272,7 @@ dialog.sheet.is-closing .sheet-panel { animation: sheet-down .3s var(--ease) for
 .orb-a { left: 0; background: var(--a); animation: orb-a 1.4s var(--spring) both; }
 .orb-b { right: 0; background: var(--b); animation: orb-b 1.4s var(--spring) both; }
 .orb-lens { left: 20px; width: 72px; background: transparent; clip-path: circle(36px at 56px 36px); }
-.orb-lens::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #fbf7ef; clip-path: circle(36px at 16px 36px); animation: lens 1.4s ease both; }
+.orb-lens::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--bg); clip-path: circle(36px at 16px 36px); animation: lens 1.4s ease both; }
 .welcome-mark.is-still .orb { animation: none; }
 @keyframes orb-a { from { transform: translateX(-26px) scale(.6); opacity: 0; } }
 @keyframes orb-b { from { transform: translateX(26px) scale(.6); opacity: 0; } }

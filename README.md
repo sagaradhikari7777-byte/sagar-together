@@ -47,7 +47,7 @@ It uses Playwright when installed and checks the expense sheet at iPhone, keyboa
 - `public/app/screens/` — Home, Activity, Sheets (and the sheet page), Household, Welcome.
 - `public/app/flows/` — expense entry and details, pickers, settle up, recurring bills, export.
 - `public/styles/base.css`, `layers.css`, `screens.css` — the design system and screen styles. See `DESIGN.md`.
-- `public/icons.js` — Lucide icon shapes; `public/fonts/` — the self-hosted Geist font. See `THIRD_PARTY_NOTICES.md`.
+- `public/icons.js` — Lucide icon shapes; `public/fonts/` — the self-hosted Inter font (Geist for /classic/). See `THIRD_PARTY_NOTICES.md`.
 - `public/classic/` — the previous interface, kept as a fallback.
 - `public/journal.js`, `settlement-overview.js`, `period-insights.js`, `recurring.js`, `drafts.js`, `expense-policy.js`, `catalog.js`, `entry-shortcuts.js`, `receipt-scan.js`, `amount-calculator.js`, `expense-history.js`, `back-navigation.js` — pure logic shared by both interfaces.
 - `lib/model.js` — server-side validation and mutations.

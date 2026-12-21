@@ -69,10 +69,10 @@ function SheetCard({sheet, data}) {
 }
 
 // ───────── Sheet page ─────────
-export function SheetPage({id}) {
+export function SheetPage({id, tab: startTab}) {
   const {data} = useStore('data');
   const sheet = sheetsById(data).get(id);
-  const [tab, setTab] = useState('expenses'), [status, setStatus] = useState(sheet?.archived ? 'settled' : 'open');
+  const [tab, setTab] = useState(startTab || 'expenses'), [status, setStatus] = useState(sheet?.archived ? 'settled' : 'open');
   const st = sheet ? sheetState(data, sheet) : null;
   // Open and Settled only split the list when a sheet holds both; otherwise every expense shows.
   const mixed = !!st && st.open.length > 0 && st.settled.length > 0, view = mixed ? status : 'all';

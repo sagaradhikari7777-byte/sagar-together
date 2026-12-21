@@ -9,7 +9,7 @@ import {periodInsight} from '../period-insights.js';
 import {filterExpenses} from '../journal.js';
 import {catalogValues} from '../catalog.js';
 import {canManageExpenseAs} from '../expense-policy.js';
-import {byName} from './format.js';
+import {byName, daysBetween} from './format.js';
 
 const snapshots = new WeakMap();
 /** Memoizes `fn(data, ...args)` per household snapshot and argument list. */
@@ -83,6 +83,25 @@ export const sheetBreakdown = perSnapshot((data, id, field) => {
   return [...rows.values()].sort((a, b) => b.cents - a.cents);
 });
 export const insightFor = perSnapshot((data, id, day) => periodInsight(data.sheets, data.expenses, sheetsById(data).get(id), day));
+/**
+ * Running spend per day for Home's line: this sheet up to today, and the sheet
+ * before it over the same number of days, so the two lines compare like for like.
+ */
+export const spendCurve = perSnapshot((data, id, day) => {
+  const sheet = sheetsById(data).get(id);
+  if (!sheet?.start) return null;
+  const elapsed = Math.max(1, daysBetween(sheet.start, day) + 1);
+  const length = Math.max(2, sheet.end ? daysBetween(sheet.start, sheet.end) + 1 : elapsed);
+  const shown = Math.min(elapsed, length);
+  const running = (s, n) => {
+    const per = new Array(n).fill(0);
+    for (const e of sheetExpenses(data, s.id)) per[Math.min(n - 1, Math.max(0, daysBetween(s.start, e.date)))] += e.cents;
+    let total = 0;
+    return per.map(cents => total += cents);
+  };
+  const previous = data.sheets.filter(s => s.id !== id && s.start && s.start < sheet.start).sort((a, b) => b.start.localeCompare(a.start))[0];
+  return {length, shown, now: running(sheet, shown), before: previous ? running(previous, length) : null};
+});
 
 /** How many expenses use each merchant or category. */
 export const usageCounts = perSnapshot((data, field) => {

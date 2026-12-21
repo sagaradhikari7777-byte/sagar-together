@@ -4,79 +4,62 @@
  * layers.css holds pages, the tab bar and sheets; screens.css holds screen cards.
  */
 @font-face {
-  font-family: "Geist";
-  src: url("/fonts/Geist-Variable.woff2") format("woff2");
+  font-family: "Inter";
+  src: url("/fonts/Inter-Variable.woff2") format("woff2");
   font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Fraunces";
-  src: url("/fonts/Fraunces-Variable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Nunito";
-  src: url("/fonts/Nunito-Variable.woff2") format("woff2");
-  font-weight: 200 1000;
   font-display: swap;
 }
 
 :root {
-  --font: "Nunito", "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-
-  --serif: "Fraunces", Georgia, "Times New Roman", serif;
+  /* Titles and big amounts: Inter's display cut, tight and bold. (The name is kept from the serif era.) */
+  --serif: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, monospace;
 
-  /* Canvas and surfaces: Cozy home. Cream paper, white cards, warm ink. */
-  --bg: #fbf6ee;
+  --bg: #f5f5f7;
   --surface: #ffffff;
-  --surface-2: #f3e8d8;
-  --sheet: #fbf6ee;
-  --fill: rgb(43 33 27 / .07);
-  --fill-2: rgb(43 33 27 / .04);
-  --fill-strong: rgb(43 33 27 / .14);
-  --separator: #ece1d1;
+  --surface-2: #ffffff;
+  --sheet: #f5f5f7;
+  --fill: rgb(22 22 26 / .06);
+  --fill-2: rgb(22 22 26 / .04);
+  --fill-strong: rgb(22 22 26 / .12);
+  --separator: #ececf0;
 
-  /* Text */
-  --label: #2b211b;
-  --label-2: #76665a;
-  --label-3: #8f7f72;
+  --label: #16161a;
+  --label-2: #6e6e78;
+  --label-3: #8e8e98;
 
-  /* Meaning */
-  --accent: #c35f36;
-  --accent-soft: rgb(195 95 54 / .12);
-  --positive: #3f6a53;
-  --caution: #a84e2a;
-  --caution-soft: rgb(195 95 54 / .12);
-  --danger: #c7372f;
-  --danger-soft: rgb(199 55 47 / .1);
+  --accent: #6b5cff;
+  --accent-soft: rgb(107 92 255 / .12);
+  --positive: #16a34a;
+  --caution: #ea580c;
+  --caution-soft: rgb(234 88 12 / .1);
+  --danger: #e5484d;
+  --danger-soft: rgb(229 72 77 / .1);
 
-  /* People: one colour per couple, everywhere they appear */
-  --a: #4f7a63;
-  --a-soft: #e3ede6;
-  --a-ink: #3f6a53;
-  --b: #c35f36;
-  --b-soft: #f8e3d8;
-  --b-ink: #a84e2a;
+  --a: #3b82f6;
+  --a-soft: #e6effe;
+  --a-ink: #1d63d8;
+  --b: #f97316;
+  --b-soft: #feeddf;
+  --b-ink: #c2540a;
 
-  /* Navigation layer */
-  --glass: rgb(251 246 238 / .94);
-  --glass-strong: rgb(255 255 255 / .97);
-  --glass-edge: #ece1d1;
-  --glass-shadow: 0 12px 30px -10px rgb(60 30 10 / .25), 0 0 0 1px #ece1d1;
-  --bar: #ffffff;
+  --glass: rgb(245 245 247 / .86);
+  --glass-strong: rgb(255 255 255 / .94);
+  --glass-edge: #ececf0;
+  --glass-shadow: 0 10px 30px -12px rgb(20 20 40 / .18), 0 0 0 1px rgb(22 22 26 / .05);
+  --bar: rgb(255 255 255 / .9);
 
-  --card-shadow: 0 0 0 1px #ece1d1;
-  --primary: #c35f36;
+  --card-shadow: 0 1px 2px rgb(20 20 40 / .04), 0 0 0 1px rgb(22 22 26 / .03);
+  --primary: #6b5cff;
   --primary-ink: #ffffff;
-  --gap: #2b211b;
-  --slide-track: #f3e8d8;
-  --slide-label: #76665a;
-  --slide-knob: #c35f36;
+  --gap: #16161a;
+  --slide-track: #ececf0;
+  --slide-label: #6e6e78;
+  --slide-knob: #6b5cff;
   --slide-knob-ink: #ffffff;
-  --backdrop: rgb(30 18 10 / .35);
+  --backdrop: rgb(10 10 20 / .35);
   --aurora-a: transparent;
   --aurora-b: transparent;
   --aurora-c: transparent;
@@ -98,44 +81,44 @@
 }
 
 :root[data-theme=dark] {
-  /* Cozy home at night: warm cocoa, cream ink, soft terracotta. */
-  --bg: #16110e;
-  --surface: #221b16;
-  --surface-2: #2d241d;
-  --sheet: #1b1511;
-  --fill: rgb(246 237 225 / .08);
-  --fill-2: rgb(246 237 225 / .05);
-  --fill-strong: rgb(246 237 225 / .16);
-  --separator: #372c24;
-  --label: #f6ede1;
-  --label-2: #b6a694;
-  --label-3: #8e7f70;
-  --accent: #e8875a;
-  --accent-soft: rgb(232 135 90 / .14);
-  --positive: #9ccbae;
-  --caution: #f0a27a;
-  --caution-soft: rgb(240 162 122 / .14);
-  --danger: #ff7b6e;
-  --danger-soft: rgb(255 123 110 / .13);
-  --a: #8dbb9f;
-  --a-soft: #26332b;
-  --a-ink: #a9d1b8;
-  --b: #e8875a;
-  --b-soft: #3a2519;
-  --b-ink: #f3ab88;
-  --glass: rgb(22 17 14 / .94);
-  --glass-strong: rgb(45 36 29 / .97);
-  --glass-edge: #372c24;
-  --glass-shadow: 0 12px 34px -10px rgb(0 0 0 / .6), 0 0 0 1px #372c24;
-  --bar: #221b16;
+  /* Copilot-style night: near-black, violet accent, blue and orange couples. */
+  --bg: #0d0d10;
+  --surface: #18181d;
+  --surface-2: #1f1f25;
+  --sheet: #121216;
+  --fill: rgb(244 244 246 / .08);
+  --fill-2: rgb(244 244 246 / .05);
+  --fill-strong: rgb(244 244 246 / .16);
+  --separator: #26262d;
+  --label: #f4f4f6;
+  --label-2: #a0a0ab;
+  --label-3: #7c7c88;
+  --accent: #8b80ff;
+  --accent-soft: rgb(139 128 255 / .16);
+  --positive: #4ade80;
+  --caution: #fb923c;
+  --caution-soft: rgb(251 146 60 / .14);
+  --danger: #ff6b6b;
+  --danger-soft: rgb(255 107 107 / .13);
+  --a: #60a5fa;
+  --a-soft: #172338;
+  --a-ink: #93c0fc;
+  --b: #fb923c;
+  --b-soft: #33210f;
+  --b-ink: #fdb57a;
+  --glass: rgb(13 13 16 / .86);
+  --glass-strong: rgb(31 31 37 / .94);
+  --glass-edge: #26262d;
+  --glass-shadow: 0 12px 34px -10px rgb(0 0 0 / .6), 0 0 0 1px #26262d;
+  --bar: rgb(18 18 22 / .9);
   --card-shadow: none;
-  --primary: #e8875a;
-  --primary-ink: #1a120d;
-  --gap: #f6ede1;
-  --slide-track: #2d241d;
-  --slide-label: #b6a694;
-  --slide-knob: #e8875a;
-  --slide-knob-ink: #1a120d;
+  --primary: #8b80ff;
+  --primary-ink: #ffffff;
+  --gap: #f4f4f6;
+  --slide-track: #1f1f25;
+  --slide-label: #a0a0ab;
+  --slide-knob: #8b80ff;
+  --slide-knob-ink: #ffffff;
   --backdrop: rgb(0 0 0 / .6);
   --aurora-a: transparent;
   --aurora-b: transparent;
@@ -147,10 +130,10 @@
 .couple-b { --c: var(--b); --c-soft: var(--b-soft); --c-ink: var(--b-ink); }
 
 /* Category tones */
-/* Category colours, softened to sit with cream paper and cocoa. */
-.tone-green { --t: #5f9a6c; } .tone-orange { --t: #e08a3c; } .tone-brown { --t: #a2845e; } .tone-blue { --t: #5286c2; }
-.tone-teal { --t: #3e9aa3; } .tone-amber { --t: #dca23a; } .tone-purple { --t: #9a72c0; } .tone-pink { --t: #d65b7d; }
-.tone-yellow { --t: #e2b73c; } .tone-red { --t: #d4553f; } .tone-rose { --t: #e07d91; } .tone-sky { --t: #62a8d0; } .tone-slate { --t: #8f8378; }
+/* Category colours: clear, saturated hues for rings, bars and glyphs. */
+.tone-green { --t: #22c55e; } .tone-orange { --t: #f97316; } .tone-brown { --t: #a16207; } .tone-blue { --t: #3b82f6; }
+.tone-teal { --t: #14b8a6; } .tone-amber { --t: #f59e0b; } .tone-purple { --t: #a855f7; } .tone-pink { --t: #ec4899; }
+.tone-yellow { --t: #eab308; } .tone-red { --t: #ef4444; } .tone-rose { --t: #f43f5e; } .tone-sky { --t: #0ea5e9; } .tone-slate { --t: #64748b; }
 
 /* ───────── Base ───────── */
 *, *::before, *::after { box-sizing: border-box; }
@@ -202,7 +185,10 @@ a { color: var(--accent); }
 .amount-xl { display: block; font-size: 2.75rem; font-weight: 700; line-height: 1.05; letter-spacing: -.045em; }
 .amount-lg { font-size: 2rem; font-weight: 700; letter-spacing: -.04em; line-height: 1.1; }
 .amount-md { font-size: 1.25rem; font-weight: 650; letter-spacing: -.03em; }
-:is(.amount-hero, .amount-xl, .amount-lg) { font-family: var(--serif); font-weight: 600; letter-spacing: -.025em; }
+:is(.amount-hero, .amount-xl, .amount-lg) { font-family: var(--serif); font-weight: 700; letter-spacing: -.035em; }
+/* Big figures read as one plain number, like a banking app: "$408.45". */
+.amount .amount-cur { font-size: 1em; vertical-align: 0; margin-right: 0; opacity: 1; font-weight: inherit; }
+.amount .amount-dec { font-size: 1em; opacity: 1; font-weight: inherit; }
 
 /* ───────── Buttons ───────── */
 .btn {
@@ -408,7 +394,7 @@ input[type=checkbox][role=switch]:checked::before { transform: translateX(20px);
   transform: translateX(calc(var(--index) * 100%));
   transition: transform .45s var(--spring);
 }
-:root[data-theme=dark] .segmented-thumb { background: #45382e; box-shadow: none; }
+:root[data-theme=dark] .segmented-thumb { background: #2e2e37; box-shadow: none; }
 .segmented > button { min-width: 0; min-height: 34px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--label-2); font-size: .8125rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s; }
 .segmented > button.is-active { color: var(--label); }
 .segmented-sm > button { min-height: 30px; padding: 0 9px; font-size: .75rem; }
