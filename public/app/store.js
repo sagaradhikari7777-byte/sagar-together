@@ -239,5 +239,6 @@ export function applyTheme() {
   const dark = state.theme === 'dark' || (state.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0d0d10' : '#f5f5f7');
+  document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]')?.setAttribute('content', dark ? 'black-translucent' : 'default');
   if (state.dark !== dark) setState({dark});
 }
