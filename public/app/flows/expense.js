@@ -7,10 +7,10 @@ import {repeatPreset} from '../../journal.js';
 import {useStore, getState, save, toast, entryPreferences, savedDraft, clearDraft, draftsChanged, draftStore, currentDraftKey, loadReceipt} from '../store.js';
 import {expenseById, sheetsById, orderedSheets, shortcutMerchants, lastCategory} from '../derive.js';
 import {present, replace, closeSheet, guardClose, back} from '../nav.js';
-import {Sheet, Icon, Amount, Avatar, CategoryGlyph, MerchantMark, Keypad, Pill, Group, Row, Dot, cx} from '../ui.js';
-import {deleteExpense} from '../common.js';
+import {Sheet, Icon, Amount, Avatar, MerchantMark, Keypad, Pill, Group, Row, Dot, cx} from '../ui.js';
+import {deleteExpense, coupleImpact} from '../common.js';
 import {operator, centsOf, applyKey, groupThousands, draftAmount} from '../amount-entry.js';
-import {money, today, dayLabel, longDate, shortDate, group, coupleName, firstName, stamp} from '../format.js';
+import {money, today, dayLabel, longDate, shortDate, group, otherCouple, coupleName, firstName, initials, categoryLook, stamp} from '../format.js';
 
 // ───────── Entry points ─────────
 export function openAddExpense(preset = {}) {
@@ -136,14 +136,16 @@ export function ExpenseEditor({sheetKey, id, preset = {}, resume, closing}) {
   const openKeypad = () => { setKeypad(true); requestAnimationFrame(() => document.getElementById('amount-entry')?.scrollIntoView({block: 'start', behavior: 'smooth'})); };
   const role = seat => seat === data.seat ? 'You' : group(seat) === group(data.seat) ? 'Partner' : 'Other couple';
   const pick = (seat, name) => html`<button type="button" role="radio" aria-checked=${Number(v.payer) === seat} class=${cx('person-pick', 'couple-' + group(seat), Number(v.payer) === seat && 'is-selected')} data-payer=${seat} aria-label=${`${name}, ${role(seat).toLowerCase()}`} onClick=${() => set({payer: String(seat)})}>
-      <span>${firstName(name)}</span>
+      <i aria-hidden="true">${initials(name).slice(0, 1)}</i><span>${seat === data.seat ? 'You' : firstName(name)}</span>
     </button>`;
+  // What saving this will do to the balance, in the same words as the rest of the app.
+  const impact = cents ? coupleImpact({payer: Number(v.payer), split: v.split, cents}, group(data.seat)) : 0;
+  const effect = !cents ? '' : impact > 0 ? `${coupleName(data.names, otherCouple(group(data.seat)))} will owe you ${money(impact)}` : impact < 0 ? `You’ll owe ${money(-impact)}` : 'Not shared, so nobody owes';
   // Compact choices: the couples' names are in the preview below, so the buttons stay one short line.
-  const splitOption = (value, label, spoken) => html`<button type="button" role="radio" aria-checked=${v.split === value} class=${cx('split-pick', value !== 'half' && 'couple-' + value, v.split === value && 'is-selected')} data-split=${value} aria-label=${spoken} onClick=${() => set({split: value})}>${label}</button>`;
-  const allOf = g => g === group(data.seat) ? 'All ours' : 'All theirs';
+  const splitOption = (value, label, spoken) => html`<button type="button" role="radio" aria-checked=${v.split === value} class=${cx('split-pick', v.split === value && 'is-selected')} data-split=${value} aria-label=${spoken} onClick=${() => set({split: value})}>${label}</button>`;
+  const mineCouple = group(data.seat);
   return html`<${Sheet} title=${title} size="full" class="editor" closing=${closing}
     footer=${html`${keypad && html`<div class="keypad-dock">
-        <div class="keypad-bar"><span>Calculate with ÷ × − +</span><button type="button" class="nav-text nav-text-strong" data-keypad-done onClick=${() => setKeypad(false)}>Done</button></div>
         <${Keypad} onKey=${press}/>
       </div>`}
       <div class="editor-foot">
@@ -160,63 +162,59 @@ export function ExpenseEditor({sheetKey, id, preset = {}, resume, closing}) {
     </div>`}
     ${gone && html`<p class="notice" role="alert">This expense was deleted, perhaps on another phone, so these changes can’t be saved.</p>`}
     ${preset.repeat && html`<p class="editor-note">A new expense for today. Check the amount, then save.</p>`}
-    <button type="button" id="amount-entry" class=${cx('amount-entry', keypad && 'is-editing')} aria-live="polite" aria-label=${`Amount ${cents ? money(cents) : 'not entered'}. ${keypad ? 'Use the keypad below.' : 'Opens the keypad.'}`} onClick=${() => keypad ? null : openKeypad()}>
+    <div class="amount-wrap">${keypad && html`<button type="button" class="nav-text nav-text-strong amount-done" data-keypad-done onClick=${() => setKeypad(false)}>Done</button>`}<button type="button" id="amount-entry" class=${cx('amount-entry', keypad && 'is-editing')} aria-live="polite" aria-label=${`Amount ${cents ? money(cents) : 'not entered'}. ${keypad ? 'Use the keypad below.' : 'Opens the keypad.'}`} onClick=${() => keypad ? null : openKeypad()}>
       ${isExpr && html`<span class="amount-expr">${v.amount}</span>`}
       <span class=${cx('amount-live', !v.amount && 'is-empty', cents === null && 'is-invalid')}>
-        <span class="amount-live-cur">$</span><span id="expense-amount" data-value=${cents ?? ''}>${amountText}</span>
+        <span>$</span><span id="expense-amount" data-value=${cents ?? ''}>${amountText}</span>
       </span>
-      <span class="amount-hint">${keypad ? 'Type the amount, or a sum like 24 × 3' : v.amount ? 'Tap to change the amount' : 'Tap to enter the amount'}</span>
-    </button>
+      <span class="amount-hint">${effect || (keypad ? 'Type the amount, or a sum like 24 × 3' : 'Tap to enter the amount')}</span>
+    </button></div>
 
     <div class="editor-form" onClickCapture=${() => { if (keypad) setKeypad(false); }}>
+      ${shortcuts.length > 0 && html`<div class="rail rail-tight" aria-label="Your frequent merchants">${shortcuts.map(m => html`<button type="button" class="chip" data-quick-merchant=${m} onClick=${() => pickMerchant(m)}>${m}</button>`)}</div>`}
       <section class="form-section" aria-labelledby="details-title">
-        <h3 class="form-section-title" id="details-title">What was it?</h3>
+        <h3 class="sr-only" id="details-title">What was it?</h3>
         <div class="form-card">
           <button type="button" class=${cx('field-row', 'field-row-merchant', !v.merchant && 'is-empty')} name="merchant" data-pick="merchants" onClick=${() => present('catalog', {kind: 'merchants', selected: v.merchant, onPick: pickMerchant})}>
             ${v.merchant ? html`<${MerchantMark} name=${v.merchant}/>` : html`<span class="mark mark-md mark-empty"><${Icon} name="store"/></span>`}
-            <span class="field-row-text"><small>Merchant</small><strong>${v.merchant || 'Choose merchant'}</strong></span><${Icon} name="chevron"/>
+            <span class="field-row-text"><strong>${v.merchant || 'Choose merchant'}</strong><small>${sheet?.name || 'No open sheet'}</small></span><${Icon} name="chevron"/>
           </button>
-          ${shortcuts.length > 0 && html`<div class="rail rail-tight field-shortcuts" aria-label="Your frequent merchants">${shortcuts.map(m => html`<button type="button" class="chip" data-quick-merchant=${m} onClick=${() => pickMerchant(m)}>${m}</button>`)}</div>`}
-          <button type="button" class="field-row" name="category" data-pick="categories" onClick=${() => present('catalog', {kind: 'categories', selected: v.category, onPick: category => set({category})})}>
-            <${CategoryGlyph} name=${v.category} size="sm"/><span class="field-row-text"><small>Category</small><strong>${v.category}</strong></span><${Icon} name="chevron"/>
-          </button>
-          <label class="field-row field-row-date">
-            <span class="field-row-icon"><${Icon} name="calendar"/></span><span class="field-row-text"><small>Date</small><strong>${v.date === today() ? 'Today' : dayLabel(v.date)} · ${longDate(v.date)}</strong></span><${Icon} name="chevron"/>
-            <input type="date" name="date" value=${v.date} required onClick=${e => { try { e.currentTarget.showPicker?.(); } catch {} }} onInput=${e => e.currentTarget.value && set({date: e.currentTarget.value})} aria-label="Date"/>
-          </label>
-          ${chooseSheet
-            ? html`<button type="button" class="field-row" name="sheet" data-pick="sheet" onClick=${() => present('sheet-chooser', {value: v.sheet, onPick: s => set({sheet: s})})}>
-                <span class="field-row-icon"><${Icon} name="folder"/></span><span class="field-row-text"><small>Sheet</small><strong>${sheet ? sheet.name + (sheet.archived ? ' · closed, choose another' : '') : 'Choose sheet'}</strong></span><${Icon} name="chevron"/></button>`
-            : html`<div class="field-row" data-sheet-info><span class="field-row-icon"><${Icon} name="folder"/></span><span class="field-row-text"><small>Sheet</small><strong>${sheet?.name || 'No open sheet'}</strong></span></div>`}
+          <div class="trio">
+            <button type="button" class="trio-item" name="category" data-pick="categories" aria-label=${'Category: ' + v.category} onClick=${() => present('catalog', {kind: 'categories', selected: v.category, onPick: category => set({category})})}><${Icon} name=${categoryLook(v.category).icon}/><span>${v.category}</span></button>
+            <label class="trio-item field-row-date"><${Icon} name="calendar"/><span>${['Today', 'Yesterday'].includes(dayLabel(v.date)) ? dayLabel(v.date) : shortDate(v.date)}</span>
+              <input type="date" name="date" value=${v.date} required onClick=${e => { try { e.currentTarget.showPicker?.(); } catch {} }} onInput=${e => e.currentTarget.value && set({date: e.currentTarget.value})} aria-label="Date"/>
+            </label>
+            <${ReceiptButton} receipt=${receipt} setReceipt=${r => { setReceipt(r); setError(''); }} setBusy=${setReceiptBusy} setError=${setError}/>
+          </div>
         </div>
       </section>
 
       <section class="form-section" aria-labelledby="payment-title">
-        <h3 class="form-section-title" id="payment-title">Who paid?</h3>
-        <div class="form-card form-card-pad">
-          <p class="sr-only" id="payer-label">Paid by</p>
-          <div class="person-picks" role="radiogroup" aria-labelledby="payer-label">${data.names.map((name, seat) => pick(seat, name))}</div>
-          <p class="field-label" id="split-label">How do we split it?</p>
-          <div class="split-picks" role="radiogroup" aria-labelledby="split-label">
-            ${splitOption('half', '50 / 50', 'Equally, 50 / 50')}
-            ${splitOption('a', allOf('a'), `${coupleName(data.names, 'a')} pays all`)}
-            ${splitOption('b', allOf('b'), `${coupleName(data.names, 'b')} pays all`)}
-          </div>
-          <p class="split-preview" id="split-preview" aria-label="Split preview">
-            <span><${Dot} couple="a"/>${coupleName(data.names, 'a')} <b>${money(aShare)}</b></span>
-            <span><${Dot} couple="b"/>${coupleName(data.names, 'b')} <b>${money((cents || 0) - aShare)}</b></span>
-          </p>
+        <h3 class="sr-only" id="payment-title">Who paid?</h3>
+        <div class="person-picks" role="radiogroup" aria-labelledby="payment-title">${data.names.map((name, seat) => pick(seat, name))}</div>
+        <p class="sr-only" id="split-label">How do we split it?</p>
+        <div class="split-picks" role="radiogroup" aria-labelledby="split-label">
+          ${splitOption('half', '50 / 50', 'Equally, 50 / 50')}
+          ${splitOption(mineCouple, 'All ours', `${coupleName(data.names, mineCouple)} pays all`)}
+          ${splitOption(otherCouple(mineCouple), 'All theirs', `${coupleName(data.names, otherCouple(mineCouple))} pays all`)}
         </div>
+        <p class="split-preview" id="split-preview" aria-label="Split preview">
+          <span>${coupleName(data.names, 'a')} <b>${money(aShare)}</b></span>
+          <span>${coupleName(data.names, 'b')} <b>${money((cents || 0) - aShare)}</b></span>
+        </p>
       </section>
 
       <section class="form-section" aria-labelledby="extra-title">
-        <h3 class="form-section-title" id="extra-title">Anything else?</h3>
+        <h3 class="sr-only" id="extra-title">Anything else?</h3>
         <div class="form-card">
           <label class="field-row field-row-input">
             <span class="field-row-icon"><${Icon} name="note"/></span>
             <span class="field-row-text"><small>Description · optional</small><input name="notes" maxlength="500" placeholder="What was it for?" value=${v.notes} onInput=${e => set({notes: e.currentTarget.value})} autocomplete="off"/></span>
           </label>
-          <${ReceiptRow} receipt=${receipt} setReceipt=${r => { setReceipt(r); setError(''); }} setBusy=${setReceiptBusy} setError=${setError}/>
+          ${chooseSheet
+            ? html`<button type="button" class="field-row" name="sheet" data-pick="sheet" onClick=${() => present('sheet-chooser', {value: v.sheet, onPick: s => set({sheet: s})})}>
+                <span class="field-row-icon"><${Icon} name="folder"/></span><span class="field-row-text"><small>Sheet</small><strong>${sheet ? sheet.name + (sheet.archived ? ' · closed, choose another' : '') : 'Choose sheet'}</strong></span><${Icon} name="chevron"/></button>`
+            : html`<div class="field-row" data-sheet-info><span class="field-row-icon"><${Icon} name="folder"/></span><span class="field-row-text"><small>Sheet</small><strong>${sheet?.name || 'No open sheet'}</strong></span></div>`}
         </div>
         ${receipt && html`<${ReceiptPanel} expense=${existing} receipt=${receipt} onRemove=${() => setReceipt('')} onApply=${patch => { if (patch.merchant) pickMerchant(patch.merchant); set({...(patch.amount ? {amount: patch.amount} : {}), ...(patch.date ? {date: patch.date} : {})}); setFresh(false); }}/>`}
       </section>
@@ -244,19 +242,15 @@ export async function compressImage(file) {
   finally { URL.revokeObjectURL(url); }
 }
 
-/** "Attach receipt" row; the photo or screenshot is compressed on the device. */
-function ReceiptRow({receipt, setReceipt, setBusy, setError}) {
+/** "Add receipt" button; the photo or screenshot is compressed on the device. */
+function ReceiptButton({receipt, setReceipt, setBusy, setError}) {
   const input = useRef();
   const onChange = async event => {
     const file = event.currentTarget.files[0]; if (!file) return;
     setBusy(true);
     try { setReceipt(await compressImage(file)); } catch (e) { setError(e.message); } finally { setBusy(false); event.target.value = ''; }
   };
-  return html`<button type="button" class=${cx('field-row', receipt && 'is-set')} id="choose-receipt" onClick=${() => input.current.click()}>
-      <span class="field-row-icon"><${Icon} name="paperclip"/></span>
-      <span class="field-row-text"><small>Receipt · optional</small><strong>${receipt ? 'Attached' : 'Photo or screenshot'}</strong></span>
-      <span class="btn btn-secondary btn-small" aria-hidden="true">${receipt ? 'Replace' : 'Choose'}</span>
-    </button>
+  return html`<button type="button" class=${cx('trio-item', receipt && 'is-set')} id="choose-receipt" aria-label=${receipt ? 'Replace receipt' : 'Add receipt'} onClick=${() => input.current.click()}><${Icon} name=${receipt ? 'check' : 'paperclip'}/><span>${receipt ? 'Receipt' : 'Add receipt'}</span></button>
     <input type="file" id="receipt-file" accept="image/*" hidden ref=${input} onChange=${onChange}/>`;
 }
 
@@ -310,7 +304,7 @@ export function SheetChooser({sheetKey, value, onPick}) {
   const {data} = getState();
   return html`<${Sheet} title="Which sheet?" class="sheet-compact">
     <div class="choice-list">${data.sheets.filter(s => !s.archived).map(s => html`<button type="button" class=${cx('choice', value === s.id && 'is-selected')} onClick=${() => { onPick(s.id); closeSheet(sheetKey); }}>
-      <span class="choice-emoji" aria-hidden="true">${s.pinned ? '📌' : '🗂️'}</span><span class="choice-text"><strong>${s.name}</strong><small>${shortDate(s.start)}${s.end ? ' – ' + shortDate(s.end) : ' · ongoing'}</small></span>${value === s.id && html`<${Icon} name="check" class="choice-check"/>`}
+      <span class="choice-icon" aria-hidden="true"><${Icon} name=${s.pinned ? 'pin' : 'folder'}/></span><span class="choice-text"><strong>${s.name}</strong><small>${shortDate(s.start)}${s.end ? ' – ' + shortDate(s.end) : ' · ongoing'}</small></span>${value === s.id && html`<${Icon} name="check" class="choice-check"/>`}
     </button>`)}</div>
   <//>`;
 }
@@ -321,7 +315,7 @@ export function DraftChoice({sheetKey, preset}) {
   const e = draft.expenseId ? expenseById(data).get(draft.expenseId) : null;
   const canResume = (!draft.expenseId || (e && canManageExpenseAs(e, data.seat))) && !data.sheets.find(s => s.id === draft.values.sheet)?.archived;
   return html`<${Sheet} title="Unfinished expense" class="sheet-compact">
-    <div class="draft-card"><span aria-hidden="true">✍️</span><span><strong>${draft.values.merchant || 'New expense'}</strong><small>${draftAmount(draft.values) ? draftAmount(draft.values) + ' · ' : ''}saved on this device</small></span></div>
+    <div class="draft-card"><span aria-hidden="true"><${Icon} name="edit"/></span><span><strong>${draft.values.merchant || 'New expense'}</strong><small>${draftAmount(draft.values) ? draftAmount(draft.values) + ' · ' : ''}saved on this device</small></span></div>
     <p class="sheet-lede">${canResume ? 'Pick up where you left off, or start a new expense.' : 'This draft belongs to an expense that was removed, settled or archived. Discard it to start again.'}</p>
     <div class="stack">
       ${canResume && html`<button type="button" class="btn btn-primary btn-block" id="resume-draft" onClick=${() => replace('expense-editor', {id: draft.expenseId || undefined, resume: draft})}>Resume</button>`}
@@ -342,7 +336,7 @@ export function ExpenseDetail({id}) {
   const show = async () => { setStatus('Opening receipt…'); try { setImage(await loadReceipt(e)); setStatus(''); } catch (err) { setStatus(err.message); } };
   return html`<${Sheet} title=${e.merchant} size="large">
     <div class="detail-hero">
-      <${CategoryGlyph} name=${e.category} size="xl"/>
+      <${MerchantMark} name=${e.merchant} size="xl"/>
       <${Amount} cents=${e.cents} class="amount-xl"/>
       <p>${e.category} · ${dayLabel(e.date)}</p>
       ${e.settlement && html`<${Pill} tone="positive"><${Icon} name="check"/> Settled<//>`}

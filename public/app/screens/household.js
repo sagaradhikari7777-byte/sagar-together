@@ -92,7 +92,7 @@ function LinkSheet({title, lede, url, shareTitle, primary, footer}) {
 
 export function InviteSheet() {
   const {data, demo} = useStore('data', 'demo');
-  if (demo) return html`<${Sheet} title="Invite your household"><${Empty} emoji="💌" title="Invitations need a real household" text="Create your household to invite the other three."/><//>`;
+  if (demo) return html`<${Sheet} title="Invite your household"><${Empty} icon="mail" title="Invitations need a real household" text="Create your household to invite the other three."/><//>`;
   const waiting = data.names.filter((_, i) => !data.claimed[i]);
   return html`<${LinkSheet} title="Invite your household" shareTitle="Join our Together household" url=${shareLink('invite')} primary="Share invitation"
     lede=${waiting.length ? `Send this to ${waiting.join(', ')}. Each person picks their name and gets their own private access link.` : 'Everyone has joined. A new invitation only lets someone claim an unclaimed name.'}
@@ -128,14 +128,14 @@ export function PreferencesSheet({sheetKey}) {
 // ───────── Payments ─────────
 export function PaymentsList({records}) {
   const {data} = useStore('data');
-  if (!records.length) return html`<div class="card card-pad"><${Empty} emoji="🤝" title="No payments recorded yet" text="When a sheet is settled or part-paid, the payment appears here."/></div>`;
+  if (!records.length) return html`<div class="card card-pad"><${Empty} icon="settle" title="No payments recorded yet" text="When a sheet is settled or part-paid, the payment appears here."/></div>`;
   return html`<div class="stack">${records.map(r => {
     const names = r.names || data.names, payer = r.net > 0 ? 'b' : 'a', receiver = otherCouple(payer);
     const sheet = data.sheets.find(s => s.id === r.sheet), part = isPartPayment(r);
     const detail = part ? 'Part payment' : plural(r.count, 'expense') + (r.partPaid ? ` · after ${money(r.partPaid)} in part payments` : '');
     return html`<article class=${cx('card', 'payment', r.reversed && 'is-reversed', part && 'is-part')} data-payment-kind=${part ? 'partial' : 'full'}>
       <div class="payment-head">
-        <span class="payment-icon" aria-hidden="true">${r.reversed ? '↩️' : part ? '💸' : '🤝'}</span>
+        <span class="payment-icon" aria-hidden="true"><${Icon} name=${r.reversed ? 'undo' : part ? 'coins' : 'settle'}/></span>
         <span class="payment-text"><strong>${r.net ? `${coupleName(names, payer)} → ${coupleName(names, receiver)}` : 'Balanced expenses closed'}</strong>
           <small>${sheet?.name || 'Sheet'} · ${stamp(r.date)} · ${detail}</small>
           <small>Recorded by ${names[r.by] || 'Household member'}</small></span>

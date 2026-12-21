@@ -27,7 +27,7 @@ export function BillsSheet() {
   return html`<${Sheet} title="Recurring bills" size="large"
     right=${html`<button type="button" class="nav-button nav-button-accent" id="new-bill" onClick=${() => present('bill-editor', {})} aria-label="Add recurring bill"><${Icon} name="plus"/></button>`}>
     <p class="sheet-lede">Plan regular bills and get reminders on Home. Nothing is added automatically — you confirm each one.</p>
-    ${bills.length === 0 ? html`<${Empty} emoji="📅" title="No recurring bills" text="Add rent, utilities or a subscription.">
+    ${bills.length === 0 ? html`<${Empty} icon="calendar" title="No recurring bills" text="Add rent, utilities or a subscription.">
         <button type="button" class="btn btn-primary" onClick=${() => present('bill-editor', {})}><${Icon} name="plus"/> Add a bill</button><//>`
       : html`<div class="stack">${bills.map(b => html`<article class=${cx('card', 'bill', !b.active && 'is-paused')}>
           <div class="bill-head"><${CategoryGlyph} name=${b.category}/><span class="bill-text"><strong>${b.merchant}</strong><small>${frequencies[b.frequency]} · next ${longDate(b.nextDue)}</small></span><b>${money(b.cents)}</b></div>

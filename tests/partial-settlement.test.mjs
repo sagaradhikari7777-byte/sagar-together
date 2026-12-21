@@ -114,5 +114,5 @@ test('paid figures count part payments for the couple that sent them, and the sh
   const {readFileSync} = await import('node:fs');
   const sheets = readFileSync(new URL('../public/app/screens/sheets.js', import.meta.url), 'utf8');
   assert.match(sheets, /<small>Part-paid<\/small><b>\$\{money\(partTotal\(o\.payments\)\)\}<\/b>/);
-  assert.match(readFileSync(new URL('../public/app/flows/settle.js', import.meta.url), 'utf8'), /<small>Paid<\/small><b>\$\{money\(paidWithParts\(o\)\)\}/);
+  assert.match(readFileSync(new URL('../public/app/flows/settle.js', import.meta.url), 'utf8'), /<td>\$\{money\(paidWithParts\(o\)\)\}<\/td>/);
 });

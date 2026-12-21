@@ -2,7 +2,7 @@
 // visual language lives in /styles.
 import {html, h, Component, useEffect, useLayoutEffect, useRef, useState, createContext, useContext} from '../vendor/preact-htm.js';
 import {shapes} from '../icons.js';
-import {moneyParts, money, initials, members, coupleName, group, categoryLook, merchantHue} from './format.js';
+import {moneyParts, money, initials, members, coupleName, group, categoryLook, merchantColour} from './format.js';
 import {back} from './nav.js';
 
 export const cx = (...parts) => parts.filter(Boolean).join(' ');
@@ -64,17 +64,17 @@ export const CouplePair = ({names, couple, size = 'md'}) =>
 export const Dot = ({seat, couple}) => html`<i class=${cx('dot', 'couple-' + (couple || group(seat)))} aria-hidden="true"></i>`;
 
 export const CategoryGlyph = ({name, size = 'md'}) => {
-  const {emoji, tone} = categoryLook(name);
-  return html`<span class=${cx('glyph', 'glyph-' + size, 'tone-' + tone)} aria-hidden="true">${emoji}</span>`;
+  const {icon, tone} = categoryLook(name);
+  return html`<span class=${cx('glyph', 'glyph-' + size, 'tone-' + tone)} aria-hidden="true"><${Icon} name=${icon}/></span>`;
 };
 
 export const MerchantMark = ({name, size = 'md'}) =>
-  html`<span class=${cx('mark', 'mark-' + size)} style=${`--hue:${merchantHue(name)}`} aria-hidden="true">${initials(name)}</span>`;
+  html`<span class=${cx('mark', 'mark-' + size)} style=${`--m:${merchantColour(name)}`} aria-hidden="true">${initials(name).slice(0, 1)}</span>`;
 
 export const Pill = ({tone = '', children}) => html`<span class=${cx('pill', tone && 'pill-' + tone)}>${children}</span>`;
 
-export const Empty = ({emoji = '✨', title, text, children}) =>
-  html`<div class="empty"><span class="empty-emoji" aria-hidden="true">${emoji}</span><strong>${title}</strong>${text && html`<p>${text}</p>`}${children}</div>`;
+export const Empty = ({icon = 'sparkles', title, text, children}) =>
+  html`<div class="empty"><span class="empty-icon" aria-hidden="true"><${Icon} name=${icon}/></span><strong>${title}</strong>${text && html`<p>${text}</p>`}${children}</div>`;
 
 // ───────── Lists ─────────
 export const Group = ({title, footer, children, class: className = ''}) =>
@@ -99,7 +99,7 @@ export const Switch = ({checked, onChange, label}) =>
   html`<label class="switch-row"><span>${label}</span><input type="checkbox" role="switch" checked=${checked} onChange=${e => onChange(e.currentTarget.checked)}/></label>`;
 
 // ───────── Pages ─────────
-/** A screen with an iOS-style large title that collapses into a glass bar on scroll. */
+/** A screen with a large title that collapses into a glass bar on scroll. On the tabs the title shares its row with the actions. */
 /** Whether the surrounding tab is the one on screen. Tabs stay mounted while hidden. */
 export const TabActive = createContext(true);
 export function Page({title, eyebrow, back: showBack, actions, children, class: className = '', scrollKey}) {
@@ -122,7 +122,7 @@ export function Page({title, eyebrow, back: showBack, actions, children, class: 
     el.addEventListener('scroll', onScroll, {passive: true});
     return () => el.removeEventListener('scroll', onScroll);
   }, [scrollKey]);
-  return html`<div class=${cx('page-scroll', className)} ref=${scroller}>
+  return html`<div class=${cx('page-scroll', !showBack && 'page-inline', className)} ref=${scroller}>
     <header class="topbar" ref=${bar}>
       <div class="topbar-side">${showBack && html`<button type="button" class="nav-button" onClick=${() => back()} aria-label="Back"><${Icon} name="back"/></button>`}</div>
       <strong class="topbar-title" aria-hidden="true">${title}</strong>

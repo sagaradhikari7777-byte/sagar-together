@@ -1,11 +1,12 @@
 // Shared sheets and rows used by several screens.
 import {html, useRef, useState} from '../vendor/preact-htm.js';
+import {frequencies} from '../recurring.js';
 import {canManageExpenseAs, householdExpense} from '../expense-policy.js';
-import {Sheet, Icon, Amount, CategoryGlyph, Dot, cx, memo} from './ui.js';
-import {sheetsById, expenseById} from './derive.js';
+import {Sheet, Icon, Amount, CategoryGlyph, MerchantMark, cx, memo} from './ui.js';
+import {sheetsById, expenseById, upcomingBills} from './derive.js';
 import {back, closeSheet, present} from './nav.js';
 import {getState, toast, save, savedDraft, clearDraft, useStore, setTheme} from './store.js';
-import {dayLabel, money, shortDate, group, firstName} from './format.js';
+import {dayLabel, money, shortDate, group, firstName, today} from './format.js';
 
 /** Header button that flips between light and dark. Until tapped, the app follows the device. */
 export function ThemeToggle() {
@@ -69,7 +70,7 @@ function impactLine(e, mine) {
  * One expense. Your own unsettled expenses swipe left to reveal Edit and Delete.
  * Memoized: a row re-renders only when its expense (or how it is shown) changes.
  */
-export const ExpenseRow = memo(function ExpenseRow({expense: e, showSheet = false}) {
+export const ExpenseRow = memo(function ExpenseRow({expense: e, showSheet = false, showDay = false}) {
   const {data} = getState();
   const manageable = canManageExpenseAs(e, data.seat);
   const sheet = sheetsById(data).get(e.sheet), archived = sheet?.archived;
@@ -104,7 +105,7 @@ export const ExpenseRow = memo(function ExpenseRow({expense: e, showSheet = fals
   };
   const sheetName = sheet?.name;
   const who = e.payer === data.seat ? 'You paid' : `${firstName(data.names[e.payer])} paid`;
-  const meta = [e.category, showSheet && sheetName].filter(Boolean).join(' · ');
+  const meta = showDay ? dayLabel(e.date) : [e.category, showSheet && sheetName].filter(Boolean).join(' · ');
   const impact = impactLine(e, group(data.seat));
   return html`<div class=${cx('xrow', e.settlement && 'is-settled')}>
     ${manageable && html`<div class="xrow-actions" aria-hidden=${!open}>
@@ -113,10 +114,10 @@ export const ExpenseRow = memo(function ExpenseRow({expense: e, showSheet = fals
     </div>`}
     <button type="button" class="xrow-front" ref=${front} data-expense=${e.id} onPointerDown=${onDown} onPointerMove=${onMove} onPointerUp=${onUp} onPointerCancel=${onUp} onClick=${openDetail}
       aria-label=${`${e.merchant}, ${money(e.cents)}, ${who.toLowerCase()}, ${impact.label}, ${meta}, ${dayLabel(e.date)}`}>
-      <${CategoryGlyph} name=${e.category}/>
+      <${MerchantMark} name=${e.merchant}/>
       <span class="xrow-text">
         <span class="xrow-title">${e.merchant}</span>
-        <span class="xrow-meta"><${Dot} seat=${e.payer}/>${who}${meta && html`<span class="xrow-sep"> · </span>${meta}`}</span>
+        <span class="xrow-meta">${who}${meta && html`<span class="xrow-sep"> · </span>${meta}`}</span>
       </span>
       <span class="xrow-end">
         <${Amount} cents=${e.cents} class="xrow-amount"/>
@@ -157,4 +158,18 @@ export function DayGroups({expenses, totals, showSheet}) {
 /** The ⋯ button beside a sheet row or card: open, edit, close, reopen or delete it. */
 export function SheetMore({sheet}) {
   return html`<button type="button" class="more-button" data-sheet-more=${sheet.id} aria-label=${'Options for ' + sheet.name} onClick=${e => { e.stopPropagation(); present('sheet-actions', {id: sheet.id}); }}><${Icon} name="dots"/></button>`;
+}
+
+/** The next recurring bills, on Home and Sheets. Tapping one records it. */
+export function ComingUp({data}) {
+  const day = today(), bills = upcomingBills(data, day);
+  if (!bills.length) return '';
+  return html`<section class="section">
+    <div class="section-head"><h2>Coming up</h2><button type="button" class="link" onClick=${() => present('bills')}>All bills</button></div>
+    <div class="card list">${bills.slice(0, 3).map(b => html`<button type="button" class="srow bill-row" data-bill-record=${b.id} onClick=${() => present('bill-record', {id: b.id})}>
+      <${CategoryGlyph} name=${b.category}/>
+      <span class="bill-row-text"><strong>${b.merchant}</strong><span class=${cx('bill-due', b.nextDue < day && 'is-overdue')}>${b.nextDue < day ? 'Overdue' : b.nextDue === day ? 'Due today' : 'Due ' + shortDate(b.nextDue)}, ${b.payer === data.seat ? 'you pay' : firstName(data.names[b.payer]) + ' pays'}</span></span>
+      <span class="srow-end"><${Amount} cents=${b.cents} class="bill-row-amount"/><small>${frequencies[b.frequency]}</small></span>
+    </button>`)}</div>
+  </section>`;
 }

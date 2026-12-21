@@ -97,35 +97,43 @@ export const coupleSeats = g => g === 'a' ? [0, 1] : [2, 3];
 export const initials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(p => Array.from(p)[0] || '').join('').toUpperCase() || '?';
 export const firstName = name => String(name || '').trim().split(/\s+/)[0];
 
-// Categories read as an emoji and a tone, so lists are scannable at a glance.
+// Categories read as a line icon and a tone, so lists are scannable at a glance.
 const categoryRules = [
-  [/holiday|flight|hotel|trip|airbnb/i, '✈️', 'sky'],
-  [/grocer|supermarket|market|veg|fruit|meat|butcher/i, '🛒', 'green'],
-  [/coffee|cafe|café/i, '☕️', 'brown'],
-  [/food|drink|dining|restaurant|takeaway|lunch|dinner|breakfast|eat/i, '🍜', 'orange'],
-  [/transport|travel|fuel|petrol|uber|taxi|train|bus|parking|toll|car/i, '🚗', 'blue'],
-  [/internet|wifi|phone|mobile|nbn/i, '📶', 'teal'],
-  [/rent|mortgage|home|house|strata/i, '🏠', 'amber'],
-  [/entertain|movie|cinema|netflix|stream|music|game/i, '🎬', 'purple'],
-  [/shop|cloth|fashion|kmart|target/i, '🛍️', 'pink'],
-  [/bill|utilit|electric|gas|water|power|energy/i, '⚡️', 'yellow'],
-  [/health|medical|pharmac|doctor|dental|chemist/i, '💊', 'red'],
-  [/gift|present/i, '🎁', 'rose'],
-  [/kid|baby|child|school/i, '🧸', 'sky'],
-  [/pet|vet|dog|cat/i, '🐾', 'brown'],
-  [/insur/i, '🛡️', 'slate'],
-  [/other|misc/i, '📦', 'slate'],
+  [/holiday|flight|hotel|trip|airbnb/i, 'plane', 'sky'],
+  [/grocer|supermarket|market|veg|fruit|meat|butcher/i, 'cart', 'green'],
+  [/coffee|cafe|café/i, 'coffee', 'brown'],
+  [/food|drink|dining|restaurant|takeaway|lunch|dinner|breakfast|eat/i, 'food', 'orange'],
+  [/transport|travel|fuel|petrol|uber|taxi|train|bus|parking|toll|car/i, 'travel', 'blue'],
+  [/internet|wifi|phone|mobile|nbn/i, 'wifi', 'teal'],
+  [/rent|mortgage|home|house|strata/i, 'home', 'amber'],
+  [/entertain|movie|cinema|netflix|stream|music|game/i, 'movie', 'purple'],
+  [/shop|cloth|fashion|kmart|target/i, 'bag', 'pink'],
+  [/bill|utilit|electric|gas|water|power|energy/i, 'bills', 'yellow'],
+  [/health|medical|pharmac|doctor|dental|chemist/i, 'pill', 'red'],
+  [/gift|present/i, 'gift', 'rose'],
+  [/kid|baby|child|school/i, 'baby', 'sky'],
+  [/pet|vet|dog|cat/i, 'paw', 'brown'],
+  [/insur/i, 'shield', 'slate'],
+  [/other|misc/i, 'package', 'slate'],
 ];
 export function categoryLook(name) {
   const rule = categoryRules.find(([pattern]) => pattern.test(name || ''));
-  return rule ? {emoji: rule[1], tone: rule[2]} : {emoji: '🏷️', tone: 'slate'};
+  return rule ? {icon: rule[1], tone: rule[2]} : {icon: 'tag', tone: 'slate'};
 }
 
-/** A stable, pleasant hue for a merchant monogram. */
-export function merchantHue(name) {
+// Familiar shops wear their own colour; every other merchant gets a stable one.
+const shopColours = [
+  [/woolworths|woolies/i, '#1f8a45'], [/coles/i, '#d81f2a'], [/bunnings/i, '#0f6b4f'], [/aldi/i, '#1f3f8f'], [/kmart/i, '#d3222a'], [/target/i, '#c8102e'],
+  [/guzman/i, '#a8780a'], [/nando/i, '#3a3634'], [/uber/i, '#3a3634'], [/icloud|apple/i, '#2f80d8'], [/netflix/i, '#c11119'], [/spotify/i, '#14833b'],
+  [/energyaustralia/i, '#0c7c7c'], [/telstra/i, '#1c55b8'], [/optus/i, '#0b7f83'], [/iga\b/i, '#c8102e'], [/ikea/i, '#0058a3'], [/chemist warehouse/i, '#c8102e'], [/^rent$/i, '#5a4fc4'],
+];
+const markColours = ['#b5264c', '#8a5a3c', '#5a4fc4', '#0f766e', '#2563a8', '#a04a12', '#7a3fa0', '#46713a', '#a3326f', '#4b5563'];
+export function merchantColour(name) {
+  const shop = shopColours.find(([pattern]) => pattern.test(name || ''));
+  if (shop) return shop[1];
   let hash = 0;
   for (const char of String(name)) hash = (hash * 31 + char.codePointAt(0)) >>> 0;
-  return [12, 28, 145, 165, 200, 222, 255, 280, 330, 350][hash % 10];
+  return markColours[hash % markColours.length];
 }
 
 export const plural = (n, word, many = word + 's') => `${n} ${n === 1 ? word : many}`;

@@ -46,12 +46,12 @@ export function Activity() {
     ${parts.length > 0 && html`<div class="result-line result-parts"><span>${plural(parts.length, 'part payment')} on open sheets · <b>${money(partTotal(parts))}</b> already off the balance</span><button type="button" class="link" data-action="part-payments" onClick=${() => present('payments')}>History</button></div>`}
     ${nothingOpen ? html`<div class="card card-pad">${openSheets.length
         // An open sheet with nothing on it yet is still open: say so, and offer to add to it.
-        ? html`<${Empty} emoji="🗂️" title=${openSheets.length === 1 ? `${openSheets[0].name} is open` : `${openSheets.length} sheets are open`} text="Nothing has been added yet. Earlier expenses are under Settled.">
+        ? html`<${Empty} icon="folder" title=${openSheets.length === 1 ? `${openSheets[0].name} is open` : `${openSheets.length} sheets are open`} text="Nothing has been added yet. Earlier expenses are under Settled.">
             <button type="button" class="btn btn-primary" data-action="add-open" onClick=${() => openAddExpense(openSheets.length === 1 ? {sheet: openSheets[0].id} : undefined)}><${Icon} name="plus"/> Add an expense</button>
             <button type="button" class="btn btn-secondary" data-action="show-settled" onClick=${() => setStatus('settled')}>Show settled expenses</button><//>`
-        : html`<${Empty} emoji="✅" title="Nothing open" text="Every expense is settled and every sheet is closed. Earlier expenses are under Settled.">
+        : html`<${Empty} icon="check" title="Nothing open" text="Every expense is settled and every sheet is closed. Earlier expenses are under Settled.">
             <button type="button" class="btn btn-secondary" data-action="show-settled" onClick=${() => setStatus('settled')}>Show settled expenses</button><//>`}</div>`
-      : shown.length === 0 ? html`<div class="card card-pad"><${Empty} emoji=${data.expenses.length ? '🔎' : '🧾'} title=${data.expenses.length ? 'No matches' : 'No expenses yet'} text=${data.expenses.length ? 'Try a different search or clear your filters.' : 'Add an expense and it will show up here.'}>
+      : shown.length === 0 ? html`<div class="card card-pad"><${Empty} icon=${data.expenses.length ? 'search' : 'receipt'} title=${data.expenses.length ? 'No matches' : 'No expenses yet'} text=${data.expenses.length ? 'Try a different search or clear your filters.' : 'Add an expense and it will show up here.'}>
         ${data.expenses.length > 0 && status !== 'all' && html`<button type="button" class="btn btn-primary" data-action="search-all" onClick=${() => setStatus('all')}>Search all expenses</button>`}
         ${data.expenses.length > 0 && html`<button type="button" class="btn btn-secondary" data-action="reset-filters" onClick=${clear}>Clear search and filters</button>`}<//></div>`
       : html`<${SheetGroups} data=${data} shown=${shown} visible=${visible} byAmount=${byAmount}/>`}

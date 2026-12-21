@@ -4,7 +4,7 @@ import {centsOf} from '../amount-entry.js';
 import {partTotal, paidWithParts} from '../../settlement-overview.js';
 import {useStore, getState, save, toast} from '../store.js';
 import {closeSheet} from '../nav.js';
-import {Sheet, SheetBack, Icon, Amount, Flow, SlideToConfirm, Empty, CouplePair, FairShareBar, Segmented, cx} from '../ui.js';
+import {Sheet, SheetBack, Icon, Amount, Flow, SlideToConfirm, Empty, Segmented, cx} from '../ui.js';
 import {group, otherCouple, coupleName, money, plural, rangeLabel, numericToday} from '../format.js';
 import {summaryText, shareText} from './export.js';
 
@@ -39,7 +39,7 @@ export function SettleSheet({sheetKey, sheetId}) {
   if (!sheet) {
     const overall = householdOverview(data, mine), other = otherCouple(mine);
     return html`<${Sheet} title="Settle up" size="large" class="settle">
-      ${candidates.length === 0 ? html`<${Empty} emoji="🌿" title="Nothing to settle" text="Every open expense is already settled."/>` : html`
+      ${candidates.length === 0 ? html`<${Empty} icon="check" title="Nothing to settle" text="Every open expense is already settled."/>` : html`
         <div class="settle-overall">
           <p class="eyebrow">Across open sheets</p>
           <${Amount} cents=${Math.abs(overall.net)} class="amount-xl"/>
@@ -47,7 +47,7 @@ export function SettleSheet({sheetKey, sheetId}) {
         </div>
         <p class="sheet-lede">Payments are recorded per sheet. Balances on different sheets can offset each other.</p>
         <div class="card list">${candidates.map(row => html`<button type="button" class="srow" data-settle-sheet=${row.sheet.id} onClick=${() => setChosen(row.sheet.id)}>
-          <span class="srow-icon" aria-hidden="true">🗂️</span>
+          <span class="srow-icon" aria-hidden="true"><${Icon} name="folder"/></span>
           <span class="srow-text"><strong>${row.sheet.name}</strong><small>${plural(row.rows.length, 'unsettled expense')}${row.payments.length ? ` · ${money(partTotal(row.payments))} part-paid` : ''} · ${rangeLabel(row.sheet)}</small></span>
           <span class="srow-end"><b class=${row.net > 0 ? 'is-owe' : row.net < 0 ? 'is-owed' : ''}>${row.net ? money(Math.abs(row.net)) : 'Even'}</b><small>${row.net > 0 ? 'you pay' : row.net < 0 ? 'you receive' : 'balanced'}</small></span>
           <${Icon} name="chevron" class="row-chevron"/>
@@ -81,7 +81,7 @@ export function SettleSheet({sheetKey, sheetId}) {
   };
   const nothing = open.length === 0 && parts.length === 0;
   return html`<${Sheet} title=${sheet.name} size="large" class="settle" left=${!sheetId && candidates.length > 1 ? html`<button type="button" class="nav-button" onClick=${() => setChosen('')} aria-label="All sheets"><${Icon} name="back"/></button>` : ''}>
-    ${nothing ? html`<${Empty} emoji="✅" title="Already settled" text="There’s nothing unsettled on this sheet."/>` : html`
+    ${nothing ? html`<${Empty} icon="check" title="Already settled" text="There’s nothing unsettled on this sheet."/>` : html`
       <div class="settle-hero">
         ${net ? html`<${Flow} names=${data.names} from=${from} to=${to}/>` : html`<${Flow} names=${data.names} from="a" to="b" settled/>`}
         <${Amount} cents=${partial && cents > 0 && !amountError ? cents : owed} class="amount-hero"/>
@@ -94,13 +94,10 @@ export function SettleSheet({sheetKey, sheetId}) {
         <div class="chips"><span class="chips-label">Quick</span>${[['Half', Math.round(owed / 2)], ['A quarter', Math.round(owed / 4)]].filter(([, c]) => c > 0 && c < owed).map(([label, c]) => html`<button type="button" class="chip" onClick=${() => setAmount((c / 100).toFixed(2))}>${label} · ${money(c)}</button>`)}</div>
         ${amountError && html`<p class="form-error" role="alert">${amountError}</p>`}
       </div>` : html`
-      <${FairShareBar} names=${data.names} overview=${a}/>
-      <div class="couple-compare">
-        ${[['a', a], ['b', b]].map(([g, o]) => html`<div class=${'couple-' + g}>
-          <span class="compare-head"><${CouplePair} names=${data.names} couple=${g} size="sm"/>${coupleName(data.names, g)}</span>
-          <span><small>Share</small><b>${money(o.share)}</b></span><span><small>Paid</small><b>${money(paidWithParts(o))}</b></span>
-        </div>`)}
-      </div>`}
+      <table class="card settle-table">
+        <thead><tr><td></td><th scope="col">Paid</th><th scope="col">Fair share</th></tr></thead>
+        <tbody>${[['a', a], ['b', b]].map(([g, o]) => html`<tr><th scope="row">${coupleName(data.names, g)}</th><td>${money(paidWithParts(o))}</td><td>${money(o.share)}</td></tr>`)}</tbody>
+      </table>`}
       <p class="settle-note"><${Icon} name="info"/> ${partial
         ? 'Records a part payment you made outside the app. No money moves. The sheet stays open and the balance drops by this amount. You can undo this from Payments.'
         : `Records a payment you made outside the app. No money moves. The sheet closes${open.length ? ` and its ${plural(open.length, 'expense')} lock` : ''}. You can undo this from Payments.`}</p>

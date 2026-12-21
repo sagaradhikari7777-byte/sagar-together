@@ -12,7 +12,6 @@ export function Welcome() {
     <h1 class="welcome-title">Share the home.<br/><span>Skip the maths.</span></h1>
     <p class="welcome-copy">One calm place for two couples to log what they spend, see who’s ahead and settle up in a swipe.</p>
     <div class="welcome-card wallet is-owed" aria-label="Example balance">
-      <div class="wallet-sheen" aria-hidden="true"></div>
       <span class="wallet-label">Example · this fortnight</span>
       <${Amount} cents=${720} class="amount-hero"/>
       <p class="wallet-line">Jordan & Riley owe you</p>

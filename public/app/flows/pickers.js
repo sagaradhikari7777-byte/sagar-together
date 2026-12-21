@@ -39,7 +39,7 @@ export function CatalogSheet({sheetKey, kind, selected = '', onPick}) {
     ${needle && !exact && html`<button type="button" class="add-row" onClick=${quickAdd}><span class="add-row-icon"><${Icon} name="plus"/></span><span>Add “${query.trim()}”</span></button>`}
     ${error && html`<p class="form-error" role="alert">${error}</p>`}
     <p class="catalog-count" role="status">${needle ? plural(names.length, 'result') : plural(all.length, merchants ? 'merchant' : 'category', merchants ? 'merchants' : 'categories')}${!onPick ? ' · tap to rename or remove' : ''}</p>
-    ${names.length === 0 && !needle ? html`<${Empty} emoji=${merchants ? '🏪' : '🏷️'} title=${'No ' + kind + ' yet'} text=${'Add your first ' + field + '.'}/>`
+    ${names.length === 0 && !needle ? html`<${Empty} icon=${merchants ? 'store' : 'tag'} title=${'No ' + kind + ' yet'} text=${'Add your first ' + field + '.'}/>`
       : merchants ? html`<div class="card list">${shown.map(n => html`<button type="button" class=${cx('pick', n === selected && 'is-selected')} data-choice=${n} aria-pressed=${onPick ? String(n === selected) : undefined} onClick=${() => choose(n)}>
           <${MerchantMark} name=${n}/><span class="pick-text"><strong>${n}</strong><small>${counts.get(n) ? plural(counts.get(n), 'expense') : 'No expenses yet'}</small></span>
           ${n === selected ? html`<${Icon} name="check" class="pick-check"/>` : !onPick && html`<${Icon} name="chevron" class="row-chevron"/>`}

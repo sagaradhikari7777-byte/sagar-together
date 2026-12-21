@@ -38,11 +38,11 @@ test('every present, replace and push call opens a registered layer', () => {
   }
 });
 
-test('main navigation has four tabs around a central Add', () => {
+test('main navigation has four tabs beside a round Add', () => {
   assert.deepEqual(Object.keys(registry('tabs')), ['home', 'activity', 'sheets', 'household']);
   for (const tab of ['home', 'activity', 'sheets', 'household']) assert.match(main, new RegExp(`item\\('${tab}'`));
   assert.match(main, /class="tab tab-add" data-action="add"/);
-  assert.match(main, /\{home: 0, activity: 1, sheets: 3, household: 4\}/, 'the thumb skips the Add slot');
+  assert.match(main, /\{home: 0, activity: 1, sheets: 2, household: 3\}/, 'the thumb follows the four tabs in the pill');
 });
 
 test('settling is an action from Home and each sheet, and records through a deliberate slide', () => {
@@ -55,7 +55,7 @@ test('settling is an action from Home and each sheet, and records through a deli
 test('the expense form shows every option, like the original', () => {
   const editor = sources['app/flows/expense.js'];
   for (const title of ['What was it?', 'Who paid?', 'Anything else?']) assert.ok(editor.includes(`>${title}</h3>`), title + ' section');
-  for (const control of ['data-pick="merchants"', 'data-pick="categories"', 'type="date" name="date"', 'data-payer=${seat}', "splitOption('half'", "splitOption('a'", "splitOption('b'", 'name="notes"', 'id="choose-receipt"', 'id="split-preview"'])
+  for (const control of ['data-pick="merchants"', 'data-pick="categories"', 'type="date" name="date"', 'data-payer=${seat}', "splitOption('half'", "splitOption(mineCouple", "splitOption(otherCouple(mineCouple)", 'name="notes"', 'id="choose-receipt"', 'id="split-preview"'])
     assert.ok(editor.includes(control), control + ' is on the form');
   assert.ok(editor.includes('data-pick="sheet"') && editor.includes('data-sheet-info'), 'the sheet always shows; it is a picker when several are open');
   // A new expense opens with the keypad up; it docks only while the amount is entered, so it never hides the options.
@@ -171,8 +171,8 @@ test('design tokens, couple identity, the tab bar and reduced motion stay define
     assert.match(css, new RegExp(`\\s${token}:`), token + ' token');
   assert.match(css, /:root\[data-theme=dark\] \{/);
   assert.match(css, /\.couple-a \{ --c: var\(--a\);/);
-  assert.match(css, /\.tabbar \{[^}]*background: var\(--bar\)/);
-  assert.match(css, /:root\[data-theme=dark\] \{[^}]*--primary: #8b80ff/);
+  assert.match(css, /\.tabbar-pill \{[^}]*backdrop-filter/);
+  assert.match(css, /:root\[data-theme=dark\] \{[^}]*--primary: #ffffff/);
   assert.match(css, /font-family: "Inter"/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
 });
