@@ -5,6 +5,11 @@
 #app, .app { position: relative; min-height: 100dvh; }
 .shell { position: fixed; inset: 0; z-index: 1; overflow: hidden; }
 
+/* In the iPhone Home Screen app, a solid edge in the page colour: iOS reads the
+   strip behind the clock from whatever is fixed at the very top. */
+.top-tint { display: none; position: fixed; z-index: 6; top: 0; right: 0; left: 0; height: max(8px, var(--safe-top)); background: var(--bg); }
+.is-ios-app .top-tint { display: block; }
+
 /* ───────── Pages ───────── */
 .page { position: absolute; inset: 0; isolation: isolate; background: transparent; transition: transform .5s var(--ease); }
 /* The four tabs stay mounted. A hidden tab keeps its layout and scroll position

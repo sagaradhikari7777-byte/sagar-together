@@ -1,13 +1,22 @@
 // Apply the appearance before styles and the app load. "auto" (or nothing
 // saved) follows the device. Startup must work when storage is unavailable.
 (() => {
+  const root = document.documentElement;
+  // iOS picks the strip behind the clock from the page as a Home Screen app
+  // opens, and keeps that colour until the page loads again. So the page is
+  // painted in the saved theme from its very first moment, and theme-color is
+  // written here rather than in the HTML, where it could only name one theme.
+  window.paintTheme = dark => {
+    const colour = dark ? '#000000' : '#f2f2f7';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    root.style.backgroundColor = colour;
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; }
+    meta.content = colour;
+    if (!meta.isConnected) document.head.append(meta);
+  };
   let theme = 'auto';
   try { theme = localStorage.getItem('together-theme') || 'auto'; } catch {}
-  const dark = theme === 'dark' || (theme !== 'light' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#f2f2f7');
-  // On a Home Screen app iOS paints the status bar from the device setting and
-  // ignores theme-color. When the app is dark, draw the page under the status
-  // bar instead so the top stays dark even if the phone is in light mode.
-  document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute('content', dark ? 'black-translucent' : 'default');
+  if (window.navigator?.standalone === true) root.classList.add('is-ios-app');
+  window.paintTheme(theme === 'dark' || (theme !== 'light' && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches));
 })();

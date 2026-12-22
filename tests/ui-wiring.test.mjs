@@ -166,6 +166,16 @@ test('Home has a one-tap light/dark toggle that saves the choice', () => {
   assert.match(sources['app/store.js'], /localStorage\.setItem\('together-theme', theme\)/);
 });
 
+test('the iPhone status strip follows the app theme', () => {
+  const html = read('public/index.html'), init = read('public/theme-init.js');
+  // iOS reads the strip colour as the page loads, so nothing static may name the light theme.
+  assert.doesNotMatch(html, /name="theme-color"|apple-mobile-web-app-status-bar-style/);
+  assert.doesNotMatch(read('public/manifest.webmanifest'), /theme_color/);
+  assert.match(init, /root\.style\.backgroundColor = colour/);
+  assert.match(html, /class="top-tint"/);
+  assert.match(sources['app/store.js'], /navigator\.standalone === true && state\.dark !== before[\s\S]*?location\.reload\(\)/);
+});
+
 test('design tokens, couple identity, the tab bar and reduced motion stay defined', () => {
   for (const token of ['--bg', '--surface', '--sheet', '--label', '--accent', '--a', '--b', '--glass', '--r-card', '--spring'])
     assert.match(css, new RegExp(`\\s${token}:`), token + ' token');

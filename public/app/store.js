@@ -16,7 +16,7 @@ let state = {
   drafts: 0,
   theme: readTheme(),
   dark: false,
-  nav: {tab: 'home', pages: [], sheets: []},
+  nav: {tab: savedTab(), pages: [], sheets: []},
 };
 const listeners = new Set();
 
@@ -45,6 +45,10 @@ export function useStore(...keys) {
 }
 
 function readJSON(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
+/** The tab to return to after a theme change reloaded the app; used once. */
+function savedTab() {
+  try { const tab = sessionStorage.getItem('together-tab'); sessionStorage.removeItem('together-tab'); return tab || 'home'; } catch { return 'home'; }
+}
 function readTheme() { try { return localStorage.getItem('together-theme') || 'auto'; } catch { return 'auto'; } }
 
 // ───────── Feedback ─────────
@@ -232,13 +236,17 @@ export function draftsChanged() { setState(s => ({drafts: s.drafts + 1})); }
 
 export function setTheme(theme) {
   try { localStorage.setItem('together-theme', theme); } catch {}
+  const before = state.dark;
   setState({theme});
   applyTheme();
+  // An iPhone Home Screen app only recolours the strip behind the clock when the page loads, so load it again on the same tab.
+  if (navigator.standalone === true && state.dark !== before && state.data && !state.demo && !state.busy) {
+    try { sessionStorage.setItem('together-tab', state.nav.tab); } catch {}
+    location.reload();
+  }
 }
 export function applyTheme() {
   const dark = state.theme === 'dark' || (state.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#000000' : '#f2f2f7');
-  document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]')?.setAttribute('content', dark ? 'black-translucent' : 'default');
+  window.paintTheme?.(dark);
   if (state.dark !== dark) setState({dark});
 }
