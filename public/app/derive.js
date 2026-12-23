@@ -9,7 +9,7 @@ import {periodInsight} from '../period-insights.js';
 import {filterExpenses} from '../journal.js';
 import {catalogValues} from '../catalog.js';
 import {canManageExpenseAs} from '../expense-policy.js';
-import {addDays, byName, daysBetween} from './format.js';
+import {byName, daysBetween} from './format.js';
 
 const snapshots = new WeakMap();
 /** Memoizes `fn(data, ...args)` per household snapshot and argument list. */
@@ -101,26 +101,6 @@ export const spendCurve = perSnapshot((data, id, day) => {
   };
   const previous = data.sheets.filter(s => s.id !== id && s.start && s.start < sheet.start).sort((a, b) => b.start.localeCompare(a.start))[0];
   return {length, shown, now: running(sheet, shown), before: previous ? running(previous, length) : null};
-});
-
-/**
- * Spending per day for Home's bars: the whole sheet when it is a month or
- * shorter, otherwise the 14 days up to today. Entries dated outside the sheet
- * count on its first or last day, as they do in the running line.
- */
-export const dailySpend = perSnapshot((data, id, day) => {
-  const sheet = sheetsById(data).get(id);
-  if (!sheet?.start) return null;
-  const whole = sheet.end ? daysBetween(sheet.start, sheet.end) + 1 : 0;
-  const last = whole > 0 && whole <= 31 ? sheet.end : sheet.end && sheet.end < day ? sheet.end : day;
-  const length = whole > 0 && whole <= 31 ? whole : Math.min(14, Math.max(7, daysBetween(sheet.start, last) + 1));
-  const start = addDays(last, 1 - length), days = Array.from({length}, (_, i) => ({date: addDays(start, i), cents: 0}));
-  for (const e of sheetExpenses(data, id)) {
-    const at = daysBetween(start, e.date);
-    if (at < 0 && whole !== length) continue;
-    days[Math.min(length - 1, Math.max(0, at))].cents += e.cents;
-  }
-  return {start, end: last, days, top: Math.max(1, ...days.map(d => d.cents))};
 });
 
 /** How many expenses use each merchant or category. */

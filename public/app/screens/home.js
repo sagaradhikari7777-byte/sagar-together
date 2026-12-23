@@ -4,7 +4,7 @@ import {present, push, go} from '../nav.js';
 import {Page, Amount, Icon, CouplePair, Empty, cx} from '../ui.js';
 import {ExpenseRow, ThemeToggle, SheetMore, ComingUp} from '../common.js';
 import {group, otherCouple, coupleName, greeting, money, plural, today, periodProgress, rangeLabel, categoryLook, shortDate, firstName} from '../format.js';
-import {householdOverview, currentSheet as current, recentExpenses, sheetSummary, sheetOverview, sheetCategories, insightFor, spendCurve, dailySpend} from '../derive.js';
+import {householdOverview, currentSheet as current, recentExpenses, sheetSummary, sheetOverview, sheetCategories, insightFor, spendCurve} from '../derive.js';
 import {openAddExpense} from '../flows/expense.js';
 import {draftAmount} from '../amount-entry.js';
 
@@ -22,10 +22,7 @@ export function Home() {
       <${Empty} icon="folder" title="No open sheet" text="Start a sheet for this fortnight to begin tracking together.">
         <button type="button" class="btn btn-primary" onClick=${() => present('sheet-form', {})}>New sheet</button>
       <//></div>`}
-    <div class="home-tiles">
-      <${BalanceTile} data=${data} yours=${yours} other=${other}/>
-      ${sheet && html`<${DailyTile} data=${data} sheet=${sheet}/>`}
-    </div>
+    <${BalanceCard} data=${data} yours=${yours} other=${other}/>
     ${draft && html`<button type="button" class="card draft" onClick=${() => openAddExpense()}>
       <span class="draft-icon" aria-hidden="true"><${Icon} name="edit"/></span>
       <span class="draft-text"><strong>Finish your expense</strong><small>${draft.values.merchant || 'Draft saved on this device'}${draftAmount(draft.values) ? ' · ' + draftAmount(draft.values) : ''}</small></span>
@@ -69,30 +66,16 @@ function SheetPass({data, sheet, mine, other}) {
   </button>`;
 }
 
-/** Who owes whom across every open sheet, with Settle up under the amount. */
-function BalanceTile({data, yours, other}) {
+/** Who owes whom across every open sheet, with Settle up beside the amount. */
+function BalanceCard({data, yours, other}) {
   const net = yours.net, open = yours.rows.length, gap = Math.abs(net), them = coupleName(data.names, other);
   const settle = open > 0 || yours.payments.length > 0;
-  const label = net > 0 ? 'You owe' : net < 0 ? 'They owe you' : open ? 'You’re even' : 'All square';
-  const spoken = net > 0 ? `You owe ${them}` : net < 0 ? `${them} owe you` : label;
-  return html`<section class="card tile" aria-labelledby="balance-label">
-    <h2 id="balance-label" class="tile-label"><span class="sr-only">${spoken}</span><span aria-hidden="true">${label}</span></h2>
-    <${Amount} cents=${gap} class=${cx('tile-amount', gap >= 1000000 && 'is-long')}/>
-    ${settle ? html`<button type="button" class="btn btn-primary tile-cta" data-action="open-settle" onClick=${() => present('settle', {})}>Settle up</button>`
-      : html`<button type="button" class="btn btn-primary tile-cta" onClick=${() => openAddExpense()}>Add expense</button>`}
+  const label = net > 0 ? `You owe ${them}` : net < 0 ? `${them} owe you` : open ? 'You’re even' : 'All square';
+  return html`<section class="card balance" aria-labelledby="balance-label">
+    <div class="balance-text"><h2 id="balance-label" class="balance-label">${label}</h2><${Amount} cents=${gap} class="balance-amount"/></div>
+    ${settle ? html`<button type="button" class="btn btn-primary balance-cta" data-action="open-settle" onClick=${() => present('settle', {})}>Settle up</button>`
+      : html`<button type="button" class="btn btn-primary balance-cta" onClick=${() => openAddExpense()}>Add expense</button>`}
   </section>`;
-}
-
-/** What was spent each day of the sheet, today brightest. Tapping opens the sheet's Insights. */
-function DailyTile({data, sheet}) {
-  const day = today(), daily = dailySpend(data, sheet.id, day);
-  if (!daily) return '';
-  const now = daily.days.find(d => d.date === day)?.cents || 0;
-  return html`<button type="button" class="card tile" onClick=${() => push('sheet', {id: sheet.id, tab: 'insights'})} aria-label=${`Daily spending, ${money(now)} today. Open insights`}>
-    <span class="tile-label">Daily spending</span>
-    <span class=${cx('day-bars', daily.days.length > 16 && 'is-dense')} aria-hidden="true">${daily.days.map(d => html`<i class=${cx(d.cents > 0 && 'has-spend', d.date === day && 'is-today')} style=${`--h:${d.cents ? Math.max(8, d.cents / daily.top * 100).toFixed(1) : 5}%`}></i>`)}</span>
-    <span class="tile-axis"><span>${shortDate(daily.start)}</span><span>${shortDate(daily.end)}</span></span>
-  </button>`;
 }
 
 /** Where the money went: the running total against the last sheet, then the top categories. */

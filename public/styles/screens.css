@@ -110,7 +110,7 @@ button.row:active:not(:disabled) { background: var(--fill-2); }
 .day-head span:last-child { color: var(--label-3); font-variant-numeric: tabular-nums; }
 
 /* ───────── Home ───────── */
-/* Apple Wallet style: the sheet is a colour card, with the balance and daily spending as tiles under it. */
+/* Apple Wallet style: the sheet is a colour card, with the balance in a slim card under it. */
 .pass, .wallet {
   color: #1b1b1f;
   background:
@@ -140,19 +140,11 @@ button.card.pass { display: flex; flex-direction: column; justify-content: flex-
 .paid-legend .dot { margin: 0; }
 .paid-legend b { font-weight: 700; font-variant-numeric: tabular-nums; }
 
-.home-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: -2px; }
-.home-tiles > .card.tile { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; min-height: 142px; padding: 14px; border-radius: var(--r-card); text-align: left; }
-.tile-label { font-size: .875rem; font-weight: 600; letter-spacing: -.01em; }
-.tile-amount { font-size: 1.5625rem; font-weight: 700; line-height: 1.2; letter-spacing: -.035em; }
-.tile-amount.is-long { font-size: 1.3125rem; }
-.tile-cta { min-height: 44px; margin-top: auto; padding: 0 12px; }
-.day-bars { display: flex; flex: 1; align-items: flex-end; gap: 4px; min-height: 60px; margin-top: 10px; }
-.day-bars i { flex: 1; height: var(--h); border-radius: 3px; background: var(--fill); }
-.day-bars .has-spend { background: color-mix(in srgb, var(--accent) 58%, var(--surface)); }
-.day-bars .is-today.has-spend { background: var(--accent); }
-.day-bars.is-dense { gap: 2px; }
-.day-bars.is-dense i { border-radius: 2px; }
-.tile-axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: .75rem; color: var(--label-2); }
+.card.balance { display: flex; align-items: center; gap: 12px; margin-top: -2px; padding: 14px 16px; }
+.balance-text { flex: 1; min-width: 0; }
+.balance-label { font-size: .875rem; font-weight: 600; letter-spacing: -.01em; }
+.balance-amount { font-size: 1.5625rem; font-weight: 700; line-height: 1.2; letter-spacing: -.035em; }
+.balance-cta { flex: none; min-height: 44px; padding: 0 20px; }
 
 .card.spend { padding: 14px 16px 12px; }
 .spend-line { display: block; width: 100%; height: 84px; margin-top: 8px; overflow: visible; }

@@ -25,7 +25,7 @@ Two couples, one household wallet. Since 2026-12-22 the look is **Apple Wallet s
 
 The tab bar is a floating glass pill with four tabs and a separate round blue + beside it. Content blurs and fades underneath.
 
-Home, top to bottom: the **colour card** (current sheet, days left, total spent, how it compares with last time, and what each couple paid on it), two **tiles** (who owes whom with Settle up; daily spending bars), the draft banner, **Latest** (four expenses), Coming up bills, **Where it went** (the running line against the last sheet, then the top four categories as bars) and the open sheets.
+Home, top to bottom: the **colour card** (current sheet, days left, total spent, how it compares with last time, and what each couple paid on it), a slim **balance card** (who owes whom, with Settle up), the draft banner, **Latest** (four expenses), Coming up bills, **Where it went** (the running line against the last sheet, then the top four categories as bars) and the open sheets.
 
 ## Principles
 
@@ -67,7 +67,7 @@ Inter, a variable font served from `/fonts` (OFL); `--serif` is kept as the name
 
 - **Page:** large title that collapses into a glass top bar on scroll. The four tabs stay mounted, so each keeps its scroll and state.
 - **Sheet:** a native `<dialog>` presented as a bottom sheet (a centred card on wide screens), opened before its first paint so it appears whole. Every sheet has a visible close; Escape, backdrop and drag close it through navigation so unsaved work can intercept.
-- **Colour card / tiles / category bars:** Home (`.pass`, `.tile`, `.cats` in screens.css; `spendCurve` and `dailySpend` in derive.js). The welcome screen's example (`.wallet`) shares the colour card's background.
+- **Colour card / balance card / category bars:** Home (`.pass`, `.balance`, `.cats` in screens.css; `spendCurve` in derive.js). The welcome screen's example (`.wallet`) shares the colour card's background.
 - **FairShareBar:** what each couple paid, with a tick at couple A's fair share. The gap between bar and tick is the debt.
 - **Flow:** payer couple → receiver couple with stacked initials.
 - **SlideToConfirm:** drag the knob to record; keyboard and assistive tech activate it directly.
@@ -78,7 +78,7 @@ Inter, a variable font served from `/fonts` (OFL); `--serif` is kept as the name
 
 ## Screens
 
-- **Home:** as described above. The colour card opens the sheet, the daily tile opens its Insights, See all under Latest opens Activity.
+- **Home:** as described above. The colour card opens the sheet, See all under Latest opens Activity, See all under Where it went opens the sheet's Insights.
 - **Activity:** search, Open (the default) / Settled / All, filters sheet, result total with couple share, results grouped by sheet then day, and a labelled Export button for a CSV of the results.
 - **Sheets:** open sheet cards (progress meter, spent / unsettled / balance) and the Closed list. Sheet dates are as short as they can be ("11–24 Dec", the year only when it isn't this one). A sheet page has a compact hero card (total, status, ring, fair-share bar, one-line who pays), then Expenses / Insights / Payments; the Open / Settled filter appears only when a sheet holds both.
 - **Household:** both couples' people, Edit names and Invite, then Money, Lists, Preferences (expense defaults, Appearance) and Access & data, and sign out.
