@@ -5,7 +5,6 @@ import {Page, Amount, Icon, CouplePair, Empty, cx} from '../ui.js';
 import {ExpenseRow, ThemeToggle, SheetMore, ComingUp} from '../common.js';
 import {group, otherCouple, coupleName, greeting, money, plural, today, periodProgress, rangeLabel, categoryLook, shortDate, firstName} from '../format.js';
 import {householdOverview, currentSheet as current, recentExpenses, sheetSummary, sheetOverview, sheetCategories, insightFor, spendCurve, dailySpend} from '../derive.js';
-import {partTotal} from '../../settlement-overview.js';
 import {openAddExpense} from '../flows/expense.js';
 import {draftAmount} from '../amount-entry.js';
 
@@ -14,12 +13,12 @@ export const currentSheet = data => current(data) || undefined;
 export function Home() {
   const {data, demo} = useStore('data', 'demo', 'drafts');
   const mine = group(data.seat), other = otherCouple(mine);
-  const yours = householdOverview(data, mine), coupleA = householdOverview(data, 'a');
+  const yours = householdOverview(data, mine);
   const sheet = currentSheet(data), draft = savedDraft();
   const recent = recentExpenses(data, 4);
   return html`<${Page} title=${data.name || 'Together'} eyebrow=${`${greeting()}, ${firstName(data.names[data.seat])}`} scrollKey="home"
     actions=${html`<button type="button" class="nav-button" onClick=${() => go('activity')} aria-label="Search expenses"><${Icon} name="search"/></button><${ThemeToggle}/>`}>
-    ${sheet ? html`<${SheetPass} data=${data} sheet=${sheet} mine=${mine}/>` : html`<div class="card card-pad">
+    ${sheet ? html`<${SheetPass} data=${data} sheet=${sheet} mine=${mine} other=${other}/>` : html`<div class="card card-pad">
       <${Empty} icon="folder" title="No open sheet" text="Start a sheet for this fortnight to begin tracking together.">
         <button type="button" class="btn btn-primary" onClick=${() => present('sheet-form', {})}>New sheet</button>
       <//></div>`}
@@ -41,22 +40,32 @@ export function Home() {
             <button type="button" class="btn btn-primary" onClick=${() => openAddExpense()}><${Icon} name="plus"/> Add an expense</button><//></div>`}
     </section>
     <${ComingUp} data=${data}/>
-    <${PaidCard} yours=${yours} coupleA=${coupleA} mine=${mine} other=${other}/>
     ${sheet && html`<${Spending} data=${data} sheet=${sheet}/>`}
     ${sheet && html`<${OpenSheets} data=${data} title=${yours.sheets.length > 1 ? 'Also open' : 'Open sheet'} rows=${yours.sheets.filter(r => yours.sheets.length === 1 || r.sheet.id !== sheet.id)} mine=${mine}/>`}
     ${demo && html`<p class="fineprint">Sample household · changes stay on this screen.</p>`}
   <//>`;
 }
 
-/** The current sheet as a colour card: its name, time left and what's been spent. Tapping opens it. */
-function SheetPass({data, sheet, mine}) {
+/** The current sheet as a colour card: its name, time left, what's been spent and who paid it. Tapping opens it. */
+function SheetPass({data, sheet, mine, other}) {
   const {total} = sheetSummary(data, sheet.id), progress = periodProgress(sheet), delta = insightFor(data, sheet.id, today())?.delta;
   const left = progress?.total ? (progress.left === 0 ? 'Ends today' : plural(progress.left, 'day') + ' left') : progress ? `Day ${progress.day}` : '';
   const compare = delta == null || !total ? '' : delta === 0 ? ', same as last time' : `, ${Math.abs(delta)}% ${delta < 0 ? 'less' : 'more'} than last time`;
   const trend = delta ? `, ${delta < 0 ? 'down' : 'up'} ${Math.abs(delta)}%` : '';
-  return html`<button type="button" class="card pass" data-view-sheet=${sheet.id} onClick=${() => push('sheet', {id: sheet.id})} aria-label=${`Open ${sheet.name}. Spent together ${money(total)}${compare}. ${left}`}>
+  // Part payments count as paid, as on the sheet, so the figures add up to the amount still owed.
+  const yours = sheetOverview(data, sheet.id, mine), minePaid = yours.paid;
+  const youPaid = minePaid + Math.max(yours.partPaid, 0), theyPaid = yours.total - minePaid + Math.max(-yours.partPaid, 0), paid = youPaid + theyPaid;
+  const spokenPaid = paid > 0 ? ` You paid ${money(youPaid)}, they paid ${money(theyPaid)}.` : '';
+  return html`<button type="button" class="card pass" data-view-sheet=${sheet.id} onClick=${() => push('sheet', {id: sheet.id})} aria-label=${`Open ${sheet.name}. Spent together ${money(total)}${compare}.${spokenPaid} ${left}`}>
     <span class="pass-head"><strong>${sheet.name}</strong><span>${left}</span></span>
     <span class="pass-foot"><span><small>Spent together${trend}</small><${Amount} cents=${total} class="amount-lg"/></span><${CouplePair} names=${data.names} couple=${mine}/></span>
+    ${paid > 0 && html`<span class="pass-paid">
+      <span class="paid-bar">${youPaid > 0 && html`<i class=${'couple-' + mine} style=${`flex-grow:${youPaid}`}></i>`}${theyPaid > 0 && html`<i class=${'couple-' + other} style=${`flex-grow:${theyPaid}`}></i>`}</span>
+      <span class="paid-legend">
+        <span class=${'couple-' + mine}><i class="dot"></i>You paid <b>${money(youPaid)}</b></span>
+        <span class=${'couple-' + other}><i class="dot"></i>They paid <b>${money(theyPaid)}</b></span>
+      </span>
+    </span>`}
   </button>`;
 }
 
@@ -84,31 +93,6 @@ function DailyTile({data, sheet}) {
     <span class=${cx('day-bars', daily.days.length > 16 && 'is-dense')} aria-hidden="true">${daily.days.map(d => html`<i class=${cx(d.cents > 0 && 'has-spend', d.date === day && 'is-today')} style=${`--h:${d.cents ? Math.max(8, d.cents / daily.top * 100).toFixed(1) : 5}%`}></i>`)}</span>
     <span class="tile-axis"><span>${shortDate(daily.start)}</span><span>${shortDate(daily.end)}</span></span>
   </button>`;
-}
-
-/** What each couple has paid on open sheets, as a two-part bar. */
-function PaidCard({yours, coupleA, mine, other}) {
-  const net = yours.net, open = yours.rows.length, parts = yours.payments.length;
-  const total = coupleA.total || 0, minePaid = mine === 'a' ? coupleA.paid : total - coupleA.paid;
-  // Part payments count as paid, as on the sheet, so the figures add up to the amount still owed.
-  const youPaid = minePaid + Math.max(yours.partPaid, 0), theyPaid = total - minePaid + Math.max(-yours.partPaid, 0);
-  const paid = youPaid + theyPaid, share = youPaid + net;
-  if (!(paid > 0)) return '';
-  const pct = cents => Math.max(0, Math.min(100, cents / paid * 100)).toFixed(2) + '%';
-  const note = [plural(open, 'unsettled expense'), yours.sheets.length > 1 && plural(yours.sheets.length, 'open sheet'), parts && money(partTotal(yours.payments)) + ' part-paid'].filter(Boolean).join(' · ');
-  return html`<section class="section">
-    <div class="section-head"><h2>Who paid</h2></div>
-    <div class="card balance">
-      <div class="balance-bar" role="img" aria-label=${`You paid ${money(youPaid)}, they paid ${money(theyPaid)}. Your fair share is ${money(share)}.`}>
-        <i class=${'couple-' + mine} style=${`--w:${pct(youPaid)}`}></i><i class=${'couple-' + other} style="flex:1"></i>
-      </div>
-      <div class="balance-legend">
-        <span class=${'couple-' + mine}><i class="dot"></i>You paid <b>${money(youPaid)}</b></span>
-        <span class=${'couple-' + other}><i class="dot"></i>They paid <b>${money(theyPaid)}</b></span>
-      </div>
-      <p class="balance-meta">${note}</p>
-    </div>
-  </section>`;
 }
 
 /** Where the money went: the running total against the last sheet, then the top categories. */

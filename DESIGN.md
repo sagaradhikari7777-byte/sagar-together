@@ -25,7 +25,7 @@ Two couples, one household wallet. Since 2026-12-22 the look is **Apple Wallet s
 
 The tab bar is a floating glass pill with four tabs and a separate round blue + beside it. Content blurs and fades underneath.
 
-Home, top to bottom: the **colour card** (current sheet, days left, total spent, how it compares with last time), two **tiles** (who owes whom with Settle up; daily spending bars), the draft banner, **Latest** (four expenses), Coming up bills, **Who paid**, **Where it went** (the running line against the last sheet, then the top four categories as bars) and the open sheets.
+Home, top to bottom: the **colour card** (current sheet, days left, total spent, how it compares with last time, and what each couple paid on it), two **tiles** (who owes whom with Settle up; daily spending bars), the draft banner, **Latest** (four expenses), Coming up bills, **Where it went** (the running line against the last sheet, then the top four categories as bars) and the open sheets.
 
 ## Principles
 

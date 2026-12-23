@@ -205,7 +205,7 @@ test('the classic app stays reachable at /classic', () => {
 
 test('the Home ledger accounts for part payments already inside the balance', () => {
   const home = read('public/app/screens/home.js');
-  assert.match(home, /theyPaid = total - minePaid \+ Math\.max\(-yours\.partPaid, 0\)/);
+  assert.match(home, /theyPaid = yours\.total - minePaid \+ Math\.max\(-yours\.partPaid, 0\)/);
   assert.match(home, /You paid <b>\$\{money\(youPaid\)\}<\/b>/);
   assert.match(home, /They paid <b>\$\{money\(theyPaid\)\}<\/b>/);
 });
