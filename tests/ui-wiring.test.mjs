@@ -210,10 +210,9 @@ test('the Home ledger accounts for part payments already inside the balance', ()
   assert.match(home, /They paid <b>\$\{money\(theyPaid\)\}<\/b>/);
 });
 
-test('Home lists every other open sheet, so a reopened sheet shows there', () => {
-  const home = read('public/app/screens/home.js');
-  assert.match(home, /\$\{sheet && html`<\$\{OpenSheets\}/);
-  assert.match(home, /yours\.sheets\.length === 1 \|\| r\.sheet\.id !== sheet\.id/);
+test('Home leaves the list of open sheets to the Sheets tab', () => {
+  assert.doesNotMatch(read('public/app/screens/home.js'), /OpenSheets|Also open/);
+  assert.match(read('public/app/screens/sheets.js'), /open\.map\(s => html`<\$\{SheetCard\}/);
 });
 
 test('Activity filters offer each couple before each person', () => {
@@ -228,7 +227,7 @@ test('Activity groups its results by sheet', () => {
 });
 
 test('every sheet row and card has a ⋯ menu to open, edit, close, reopen or delete it', () => {
-  for (const f of ['home', 'sheets', 'activity']) assert.match(read(`public/app/screens/${f}.js`), /<\$\{SheetMore\} sheet=/);
+  for (const f of ['sheets', 'activity']) assert.match(read(`public/app/screens/${f}.js`), /<\$\{SheetMore\} sheet=/);
   const sheets = read('public/app/screens/sheets.js');
   for (const id of ['option-open', 'option-edit', 'option-archive', 'option-settle-close', 'option-delete']) assert.match(sheets, new RegExp(`id: '${id}'`));
 });

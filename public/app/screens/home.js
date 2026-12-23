@@ -2,8 +2,8 @@ import {html} from '../../vendor/preact-htm.js';
 import {useStore, savedDraft} from '../store.js';
 import {present, push, go} from '../nav.js';
 import {Page, Amount, Icon, CouplePair, Empty, cx, useIncremental} from '../ui.js';
-import {ExpenseRow, ThemeToggle, SheetMore, ComingUp} from '../common.js';
-import {group, otherCouple, coupleName, greeting, money, plural, today, periodProgress, rangeLabel, categoryLook, shortDate, firstName} from '../format.js';
+import {ExpenseRow, ThemeToggle, ComingUp} from '../common.js';
+import {group, otherCouple, coupleName, greeting, money, plural, today, periodProgress, categoryLook, shortDate, firstName} from '../format.js';
 import {householdOverview, currentSheet as current, recentExpenses, latestExpenses, sheetSummary, sheetOverview, sheetCategories, insightFor, spendCurve} from '../derive.js';
 import {openAddExpense} from '../flows/expense.js';
 import {draftAmount} from '../amount-entry.js';
@@ -38,7 +38,6 @@ export function Home() {
     </section>
     <${ComingUp} data=${data}/>
     ${sheet && html`<${Spending} data=${data} sheet=${sheet}/>`}
-    ${sheet && html`<${OpenSheets} data=${data} title=${yours.sheets.length > 1 ? 'Also open' : 'Open sheet'} rows=${yours.sheets.filter(r => yours.sheets.length === 1 || r.sheet.id !== sheet.id)} mine=${mine}/>`}
     ${demo && html`<p class="fineprint">Sample household · changes stay on this screen.</p>`}
   <//>`;
 }
@@ -125,27 +124,6 @@ function SpendLine({curve}) {
     <path class="spend-now" d=${path(now)}/>
     <circle class="spend-dot" cx=${end[0].toFixed(1)} cy=${end[1].toFixed(1)} r="4.5"/>
   </svg>`;
-}
-
-/**
- * Open sheets as rows: with one open sheet, that sheet; with several, every one
- * besides the current sheet's card. A sheet reopened from the archive shows here
- * like any open sheet, even when all its expenses are already settled.
- */
-function OpenSheets({data, title, rows, mine}) {
-  if (!rows.length) return '';
-  return html`<section class="section" data-open-sheets>
-    <div class="section-head"><h2>${title}</h2><button type="button" class="link" onClick=${() => go('sheets')}>All sheets</button></div>
-    <div class="card list">${rows.map(({sheet: s}) => {
-      const {total, open} = sheetSummary(data, s.id), net = sheetOverview(data, s.id, mine).net;
-      const state = open.length ? `${open.length} unsettled` : total ? 'All settled' : 'No expenses yet';
-      return html`<div class="srow-wrap" key=${s.id}><button type="button" class="srow" data-view-sheet=${s.id} onClick=${() => push('sheet', {id: s.id})}>
-        <span class="srow-icon" aria-hidden="true"><${Icon} name=${s.pinned ? 'pin' : 'folder'}/></span>
-        <span class="srow-text"><strong>${s.name}</strong><small>${rangeLabel(s)} · ${state}</small></span>
-        <span class="srow-end"><b class=${net > 0 ? 'is-owe' : net < 0 ? 'is-owed' : ''}>${net ? money(Math.abs(net)) : money(total)}</b><small>${net > 0 ? 'you owe' : net < 0 ? 'owed to you' : 'spent'}</small></span>
-      </button><${SheetMore} sheet=${s}/></div>`;
-    })}</div>
-  </section>`;
 }
 
 /** Days elapsed in the sheet, as a ring. Open-ended sheets show the day count. */
