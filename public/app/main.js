@@ -5,7 +5,7 @@ import {useStore, getState, setState, refresh, applyTheme, openLink, toast} from
 import {installNavigation, go, present} from './nav.js';
 import {Icon, cx, SheetContext, TabActive, memo} from './ui.js';
 import {ConfirmSheet, ActionsSheet} from './common.js';
-import {Home} from './screens/home.js';
+import {Home, LatestPage} from './screens/home.js';
 import {Activity, FiltersSheet} from './screens/activity.js';
 import {Sheets, SheetPage, SheetActions, SheetForm} from './screens/sheets.js';
 import {Household, NamesSheet, InviteSheet, AccessSheet, PreferencesSheet, PaymentsSheet, ReverseSheet} from './screens/household.js';
@@ -16,7 +16,7 @@ import {SettleSheet} from './flows/settle.js';
 import {BillsSheet, BillEditor, RecordBill} from './flows/bills.js';
 
 const tabs = {home: Home, activity: Activity, sheets: Sheets, household: Household};
-const pages = {sheet: SheetPage};
+const pages = {sheet: SheetPage, latest: LatestPage};
 const sheets = {
   confirm: ConfirmSheet, actions: ActionsSheet,
   create: CreateSheet, join: JoinSheet, claim: ClaimSheet,

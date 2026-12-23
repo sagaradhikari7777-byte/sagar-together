@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
-import {sheetSummary, sheetOverview, householdOverview, usageCounts, catalogOrder, journal, dayTotals, recentExpenses, sheetsById} from '../public/app/derive.js';
+import {sheetSummary, sheetOverview, householdOverview, usageCounts, catalogOrder, journal, dayTotals, recentExpenses, latestExpenses, sheetsById} from '../public/app/derive.js';
 import {settlementOverview, householdOverview as directOverview} from '../public/settlement-overview.js';
 import {dayLabel, shortDate, longDate, stamp, today, addDays} from '../public/app/format.js';
 
@@ -45,6 +45,8 @@ test('derived figures match the settlement engine', () => {
   assert.deepEqual(recentExpenses(data, 2).map(e => e.id), [3, 4]);
   // Recent activity on Home leaves out settled expenses and anything on a closed sheet.
   assert.deepEqual(recentExpenses(data, 10).map(e => e.id), [3, 4, 2]);
+  assert.equal(latestExpenses(data).length, data.expenses.length, 'the full list keeps settled expenses too');
+  assert.deepEqual(latestExpenses(data).slice(0, 2).map(e => e.id), [3, 4]);
   const legacy = {...data, expenses: [...data.expenses, expense(9, 's1', 0, 400, '2026-09-20')]};
   assert.ok(!recentExpenses(legacy, 10).some(e => e.id === 9), 'an unsettled expense on a closed sheet stays out');
 });

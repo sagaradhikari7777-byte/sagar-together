@@ -1,10 +1,10 @@
 import {html} from '../../vendor/preact-htm.js';
 import {useStore, savedDraft} from '../store.js';
 import {present, push, go} from '../nav.js';
-import {Page, Amount, Icon, CouplePair, Empty, cx} from '../ui.js';
+import {Page, Amount, Icon, CouplePair, Empty, cx, useIncremental} from '../ui.js';
 import {ExpenseRow, ThemeToggle, SheetMore, ComingUp} from '../common.js';
 import {group, otherCouple, coupleName, greeting, money, plural, today, periodProgress, rangeLabel, categoryLook, shortDate, firstName} from '../format.js';
-import {householdOverview, currentSheet as current, recentExpenses, sheetSummary, sheetOverview, sheetCategories, insightFor, spendCurve} from '../derive.js';
+import {householdOverview, currentSheet as current, recentExpenses, latestExpenses, sheetSummary, sheetOverview, sheetCategories, insightFor, spendCurve} from '../derive.js';
 import {openAddExpense} from '../flows/expense.js';
 import {draftAmount} from '../amount-entry.js';
 
@@ -29,7 +29,7 @@ export function Home() {
       <span class="btn btn-small btn-secondary">Resume</span>
     </button>`}
     <section class="section">
-      <div class="section-head"><h2>Latest</h2>${data.expenses.length > 0 && html`<button type="button" class="link" onClick=${() => go('activity')}>See all</button>`}</div>
+      <div class="section-head"><h2>Latest</h2>${data.expenses.length > 0 && html`<button type="button" class="link" data-action="latest" onClick=${() => push('latest')}>See all</button>`}</div>
       ${recent.length ? html`<div class="card list">${recent.map(e => html`<${ExpenseRow} key=${e.id} expense=${e} showDay/>`)}</div>`
         : data.expenses.length ? html`<div class="card card-pad"><${Empty} icon="check" title=${sheet ? 'Nothing new yet' : 'All settled'} text=${sheet ? `${sheet.name} is open with nothing unsettled. Add an expense to get started.` : 'Nothing open right now. Settled expenses and closed sheets are still in Activity and Sheets.'}>
             <button type="button" class="btn btn-primary" onClick=${() => openAddExpense()}><${Icon} name="plus"/> Add an expense</button><//></div>`
@@ -40,6 +40,17 @@ export function Home() {
     ${sheet && html`<${Spending} data=${data} sheet=${sheet}/>`}
     ${sheet && html`<${OpenSheets} data=${data} title=${yours.sheets.length > 1 ? 'Also open' : 'Open sheet'} rows=${yours.sheets.filter(r => yours.sheets.length === 1 || r.sheet.id !== sheet.id)} mine=${mine}/>`}
     ${demo && html`<p class="fineprint">Sample household · changes stay on this screen.</p>`}
+  <//>`;
+}
+
+/** See all under Latest: every transaction in one plain list, most recently added first. */
+export function LatestPage() {
+  const {data} = useStore('data');
+  const expenses = latestExpenses(data), [count, more] = useIncremental(expenses.length);
+  return html`<${Page} title="Latest" back>
+    ${expenses.length ? html`<div class="card list">${expenses.slice(0, count).map(e => html`<${ExpenseRow} key=${e.id} expense=${e} showDay/>`)}</div>`
+      : html`<div class="card card-pad"><${Empty} icon="receipt" title="Nothing yet" text="Expenses will appear here as soon as someone adds one."/></div>`}
+    ${more}
   <//>`;
 }
 

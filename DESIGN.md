@@ -78,7 +78,7 @@ Inter, a variable font served from `/fonts` (OFL); `--serif` is kept as the name
 
 ## Screens
 
-- **Home:** as described above. The colour card opens the sheet, See all under Latest opens Activity, See all under Where it went opens the sheet's Insights.
+- **Home:** as described above. The colour card opens the sheet, See all under Latest opens a plain list of every transaction, most recently added first, See all under Where it went opens the sheet's Insights.
 - **Activity:** search, Open (the default) / Settled / All, filters sheet, result total with couple share, results grouped by sheet then day, and a labelled Export button for a CSV of the results.
 - **Sheets:** open sheet cards (progress meter, spent / unsettled / balance) and the Closed list. Sheet dates are as short as they can be ("11–24 Dec", the year only when it isn't this one). A sheet page has a compact hero card (total, status, ring, fair-share bar, one-line who pays), then Expenses / Insights / Payments; the Open / Settled filter appears only when a sheet holds both.
 - **Household:** both couples' people, Edit names and Invite, then Money, Lists, Preferences (expense defaults, Appearance) and Access & data, and sign out.
