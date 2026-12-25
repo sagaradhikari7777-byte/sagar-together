@@ -17,24 +17,28 @@
   --mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, monospace;
 
   --bg: #f2f2f7;
-  --surface: #ffffff;
-  --surface-2: #ffffff;
-  --sheet: #f2f2f7;
-  --fill: #e5e5ec;
-  --fill-2: rgb(118 118 140 / .1);
-  --fill-strong: #d0d0d8;
-  --separator: #e4e4ea;
+  /* Frosted content: translucent over the ambient light, never blurred live. The -solid
+     pair is for what must cover something: rings, swiped rows, prompts. */
+  --surface: rgb(255 255 255 / .66);
+  --surface-2: rgb(255 255 255 / .6);
+  --surface-solid: #ffffff;
+  --sheet: rgb(246 246 251 / .88);
+  --sheet-solid: #f2f2f7;
+  --fill: rgb(110 110 140 / .13);
+  --fill-2: rgb(110 110 140 / .1);
+  --fill-strong: rgb(110 110 140 / .34);
+  --separator: rgb(60 60 90 / .13);
 
   --label: #000000;
-  --label-2: #62626a;
-  --label-3: #6e6e76;
+  --label-2: #494952;
+  --label-3: #4f4f59;
 
   --accent: #007aff;
   --accent-soft: rgb(0 122 255 / .12);
-  --positive: #1b7d36;
+  --positive: #145f29;
   --caution: #a84400;
   --caution-soft: rgb(255 149 0 / .16);
-  --danger: #d70015;
+  --danger: #a00012;
   --danger-soft: rgb(255 59 48 / .12);
 
   --a: #007aff;
@@ -44,14 +48,16 @@
   --b-soft: #ffe0c2;
   --b-ink: #8a4200;
 
-  --glass: rgb(242 242 247 / .82);
-  --glass-strong: rgb(255 255 255 / .92);
-  --glass-edge: #ffffff;
-  --glass-shadow: 0 8px 28px rgb(0 0 0 / .15);
-  --bar: rgb(255 255 255 / .74);
+  /* Liquid Glass: a thin tint, a bright rim where light catches the edge, a soft drop. */
+  --glass: rgb(255 255 255 / .46);
+  --glass-strong: rgb(255 255 255 / .78);
+  --glass-shadow: 0 10px 30px rgb(20 30 70 / .16), 0 1px 3px rgb(20 30 70 / .08);
+  --rim: inset 0 0 0 .5px rgb(255 255 255 / .7), inset 1.5px 1.5px 1px -1px rgb(255 255 255 / .95), inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .75), inset 0 -8px 14px -10px rgb(20 30 70 / .16);
+  --bar: rgb(255 255 255 / .56);
+  --drop: rgb(255 255 255 / .72);
 
-  --card-shadow: none;
-  --link: #0066d6;
+  --card-shadow: inset 0 0 0 .5px rgb(255 255 255 / .75), inset 0 1px 0 rgb(255 255 255 / .8), 0 6px 22px rgb(30 40 90 / .06);
+  --link: #0052b3;
   --add: #007aff;
   --thumb: #ffffff;
   --primary: #000000;
@@ -61,12 +67,19 @@
   --slide-label: #ffffff;
   --slide-knob: #ffffff;
   --slide-knob-ink: #000000;
-  --backdrop: rgb(10 10 20 / .35);
-  --aurora-a: transparent;
-  --aurora-b: transparent;
-  --aurora-c: transparent;
+  --backdrop: rgb(10 10 30 / .26);
+  /* The light the glass bends: the two couples' colours, and green where they settle. */
+  --aurora-a: rgb(0 122 255 / .24);
+  --aurora-b: rgb(255 149 0 / .24);
+  --aurora-c: rgb(79 195 161 / .24);
+  /* Plain at the very top, so the strip behind the clock matches the page. */
+  --light:
+    linear-gradient(var(--bg) var(--safe-top), transparent calc(var(--safe-top) + 130px)),
+    radial-gradient(ellipse 58vmax 40vmax at -8% 34%, var(--aurora-a), transparent 72%),
+    radial-gradient(ellipse 54vmax 38vmax at 108% 24%, var(--aurora-b), transparent 72%),
+    radial-gradient(ellipse 60vmax 34vmax at 60% 104%, var(--aurora-c), transparent 74%);
 
-  --r-card: 22px;
+  --r-card: 26px;
   --r-inner: 16px;
   --r-control: 16px;
   --spring: cubic-bezier(.34, 1.4, .64, 1);
@@ -83,24 +96,26 @@
 }
 
 :root[data-theme=dark] {
-  /* True black with raised grey cards, like Apple Wallet at night. */
+  /* True black, lit by the same two colours, with smoked glass over it. */
   --bg: #000000;
-  --surface: #1c1c1e;
-  --surface-2: #2c2c2f;
-  --sheet: #000000;
-  --fill: #2c2c2f;
-  --fill-2: rgb(255 255 255 / .07);
-  --fill-strong: #48484d;
-  --separator: #333337;
+  --surface: rgb(255 255 255 / .1);
+  --surface-2: rgb(255 255 255 / .08);
+  --surface-solid: #1c1d22;
+  --sheet: rgb(18 18 24 / .84);
+  --sheet-solid: #15151a;
+  --fill: rgb(255 255 255 / .11);
+  --fill-2: rgb(255 255 255 / .08);
+  --fill-strong: rgb(255 255 255 / .28);
+  --separator: rgb(255 255 255 / .12);
   --label: #ffffff;
-  --label-2: #9d9da5;
-  --label-3: #8e8e96;
+  --label-2: #c4c4cc;
+  --label-3: #bebec8;
   --accent: #0a84ff;
   --accent-soft: rgb(10 132 255 / .2);
-  --positive: #30d158;
-  --caution: #ff9f0a;
-  --caution-soft: rgb(255 159 10 / .16);
-  --danger: #ff6961;
+  --positive: #3ddc66;
+  --caution: #ffab2e;
+  --caution-soft: rgb(255 159 10 / .13);
+  --danger: #ff857e;
   --danger-soft: rgb(255 69 58 / .17);
   --a: #0a84ff;
   --a-soft: #123a6b;
@@ -108,15 +123,16 @@
   --b: #ff9f0a;
   --b-soft: #5c3410;
   --b-ink: #ffcf9f;
-  --glass: rgb(0 0 0 / .8);
-  --glass-strong: rgb(44 44 47 / .94);
-  --glass-edge: rgb(255 255 255 / .16);
-  --glass-shadow: 0 8px 28px rgb(0 0 0 / .5);
-  --bar: rgb(42 42 46 / .78);
-  --card-shadow: none;
-  --link: #4aa3ff;
+  --glass: rgb(120 120 140 / .24);
+  --glass-strong: rgb(44 44 52 / .82);
+  --glass-shadow: 0 10px 30px rgb(0 0 0 / .5);
+  --rim: inset 0 0 0 .5px rgb(255 255 255 / .16), inset 1.5px 1.5px 1px -1px rgb(255 255 255 / .5), inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .28), inset 0 -8px 14px -10px rgb(0 0 0 / .5);
+  --bar: rgb(40 40 50 / .74);
+  --drop: rgb(255 255 255 / .16);
+  --card-shadow: inset 0 0 0 .5px rgb(255 255 255 / .1), inset 0 1px 0 rgb(255 255 255 / .1);
+  --link: #7dbdff;
   --add: #0a84ff;
-  --thumb: #58585e;
+  --thumb: rgb(255 255 255 / .22);
   --primary: #ffffff;
   --primary-ink: #000000;
   --gap: #ffffff;
@@ -124,10 +140,10 @@
   --slide-label: #000000;
   --slide-knob: #000000;
   --slide-knob-ink: #ffffff;
-  --backdrop: rgb(0 0 0 / .6);
-  --aurora-a: transparent;
-  --aurora-b: transparent;
-  --aurora-c: transparent;
+  --backdrop: rgb(0 0 0 / .46);
+  --aurora-a: rgb(10 110 255 / .3);
+  --aurora-b: rgb(255 130 10 / .2);
+  --aurora-c: rgb(30 170 130 / .2);
   color-scheme: dark;
 }
 
@@ -175,10 +191,7 @@ a { color: var(--link); }
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 75vmax 60vmax at 0% 0%, var(--aurora-a), transparent 70%),
-    radial-gradient(ellipse 70vmax 60vmax at 100% 0%, var(--aurora-b), transparent 70%),
-    radial-gradient(ellipse 80vmax 55vmax at 40% 100%, var(--aurora-c), transparent 70%);
+  background: var(--light);
 }
 
 /* ───────── Money ───────── */
@@ -213,10 +226,10 @@ a { color: var(--link); }
 .btn:active:not(:disabled) { transform: scale(.97); }
 .btn .icon { width: 18px; height: 18px; stroke-width: 2.2; }
 .btn-primary { background: var(--primary); color: var(--primary-ink); }
-.btn-secondary { background: var(--fill); color: var(--label); }
+.btn-secondary { background: var(--fill); color: var(--label); box-shadow: var(--rim); }
 .btn-quiet { background: transparent; color: var(--label-2); }
 
-.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger { background: #c4202c; color: #fff; }
 .btn-danger-quiet { background: var(--danger-soft); color: var(--danger); }
 .btn-block { width: 100%; }
 .btn-large { min-height: 56px; font-size: 1.0625rem; }
@@ -233,12 +246,20 @@ a { color: var(--link); }
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--fill);
+  background: var(--bar);
   color: var(--label);
+  box-shadow: var(--glass-shadow), var(--rim);
+  -webkit-backdrop-filter: blur(10px) saturate(1.8);
+  backdrop-filter: blur(10px) saturate(1.8);
+  transition: transform .4s var(--spring);
 }
+/* Glass swells under a finger instead of shrinking away from it. */
+.nav-button:active:not(:disabled) { transform: scale(1.1); }
+/* A sheet is already glass; its buttons only need the tint and the rim. */
+.sheet .nav-button { background: var(--fill); box-shadow: var(--rim); -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 .nav-button .icon { width: 20px; height: 20px; stroke-width: 2.2; }
-.nav-button-accent { background: var(--primary); color: var(--primary-ink); box-shadow: none; }
+.sheet .nav-button-accent { background: var(--primary); color: var(--primary-ink); box-shadow: none; }
 .nav-button-label { display: inline-flex; gap: 6px; width: auto; padding: 0 16px 0 13px; border-radius: 999px; font-size: .9375rem; font-weight: 600; }
 .nav-button-label .icon { width: 18px; height: 18px; }
 .nav-button-label:disabled { opacity: .45; }
@@ -285,9 +306,9 @@ input[type=checkbox][role=switch] {
   appearance: none;
   position: relative;
   flex: none;
-  width: 51px;
-  height: 31px;
-  min-height: 31px;
+  width: 62px;
+  height: 28px;
+  min-height: 28px;
   border-radius: 999px;
   background: var(--fill-strong);
   box-shadow: none;
@@ -299,9 +320,9 @@ input[type=checkbox][role=switch]::before {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 27px;
-  height: 27px;
-  border-radius: 50%;
+  width: 38px;
+  height: 24px;
+  border-radius: 999px;
   background: #fff;
   box-shadow: 0 3px 8px rgb(0 0 0 / .15), 0 1px 1px rgb(0 0 0 / .16);
   transition: transform .35s var(--spring);
@@ -330,10 +351,10 @@ input[type=checkbox][role=switch]:checked::before { transform: translateX(20px);
 .avatar-md { width: 38px; height: 38px; font-size: .875rem; }
 .avatar-lg { width: 52px; height: 52px; font-size: 1.125rem; }
 .pair { display: inline-flex; flex: none; }
-.pair i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--c-soft); color: var(--c-ink); font: 700 .875rem/1 var(--font); font-style: normal; box-shadow: 0 0 0 2.5px var(--ring, var(--surface)); }
+.pair i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--c-soft); color: var(--c-ink); font: 700 .875rem/1 var(--font); font-style: normal; box-shadow: 0 0 0 2.5px var(--ring, var(--surface-solid)); }
 .pair i + i { margin-left: -9px; }
 
-.pair-xs i { width: 22px; height: 22px; font-size: .5625rem; box-shadow: 0 0 0 1.5px var(--ring, var(--surface)); }
+.pair-xs i { width: 22px; height: 22px; font-size: .5625rem; box-shadow: 0 0 0 1.5px var(--ring, var(--surface-solid)); }
 .pair-xs i + i { margin-left: -7px; }
 .pair-sm i { width: 26px; height: 26px; font-size: .625rem; }
 .pair-sm i + i { margin-left: -8px; }
@@ -361,6 +382,7 @@ input[type=checkbox][role=switch]:checked::before { transform: translateX(20px);
   border: 0;
   border-radius: 999px;
   background: var(--surface);
+  box-shadow: var(--rim);
   color: var(--label);
   font-size: .9375rem;
   font-weight: 550;
@@ -377,7 +399,7 @@ input[type=checkbox][role=switch]:checked::before { transform: translateX(20px);
   display: grid;
   grid-template-columns: repeat(var(--count), minmax(0, 1fr));
   padding: 3px;
-  border-radius: 16px;
+  border-radius: 999px;
   background: var(--fill);
   isolation: isolate;
 }
@@ -388,14 +410,14 @@ input[type=checkbox][role=switch]:checked::before { transform: translateX(20px);
   bottom: 3px;
   left: 3px;
   width: calc((100% - 6px) / var(--count));
-  border-radius: 13px;
+  border-radius: 999px;
   background: var(--thumb);
-  box-shadow: 0 1px 4px rgb(0 0 0 / .12);
+  box-shadow: 0 2px 8px rgb(20 30 70 / .14), var(--rim);
   transform: translateX(calc(var(--index) * 100%));
   transition: transform .45s var(--spring);
 }
 
-.segmented > button { min-width: 0; min-height: 42px; padding: 0 10px; border: 0; border-radius: 13px; background: none; color: var(--label-2); font-size: .9375rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s; }
+.segmented > button { min-width: 0; min-height: 42px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--label-2); font-size: .9375rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s; }
 .segmented > button.is-active { color: var(--label); }
 .segmented-sm > button { min-height: 36px; padding: 0 9px; font-size: .8125rem; }
 .segmented-wide { width: 100%; }
@@ -420,7 +442,7 @@ input[type=checkbox][role=switch]:checked::before { transform: translateX(20px);
   font-size: .9375rem;
   font-weight: 600;
   text-align: center;
-  box-shadow: var(--glass-shadow), inset 0 0 0 .5px var(--glass-edge);
+  box-shadow: var(--glass-shadow), var(--rim);
   -webkit-backdrop-filter: blur(24px) saturate(1.8);
   backdrop-filter: blur(24px) saturate(1.8);
   opacity: 0;
@@ -430,6 +452,13 @@ input[type=checkbox][role=switch]:checked::before { transform: translateX(20px);
   transition: opacity .3s var(--ease), transform .5s var(--spring), visibility 0s .5s;
 }
 .toast.is-shown { opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); transition: opacity .3s var(--ease), transform .5s var(--spring), visibility 0s; }
+
+/* Solid surfaces for anyone who asks for more contrast (Increase Contrast on iPhone), or for
+   less transparency where the browser reports it; Safari doesn't. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root { --surface: #ffffff; --surface-2: #ffffff; --sheet: #f2f2f7; --fill: #e2e2ea; --fill-2: #ececf2; --fill-strong: #a5a5b0; --drop: #dcdce6; --glass: #ffffff; --glass-strong: #ffffff; --bar: #ffffff; --aurora-a: transparent; --aurora-b: transparent; --aurora-c: transparent; --separator: #b9b9c4; }
+  :root[data-theme=dark] { --surface: #1c1d22; --surface-2: #2a2b31; --sheet: #15151a; --fill: #34353c; --fill-2: #2a2b31; --fill-strong: #60616b; --thumb: #5a5b64; --drop: #4a4b54; --glass: #2a2b31; --glass-strong: #2a2b31; --bar: #2a2b31; --aurora-a: transparent; --aurora-b: transparent; --aurora-c: transparent; --separator: #5a5a64; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

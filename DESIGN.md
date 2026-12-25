@@ -1,29 +1,37 @@
 ---
 name: Together
-description: Apple Wallet style. Black or soft grey canvas, one soft colour card, plain rounded cards, Inter throughout, blue accent, blue and orange couples.
+description: Liquid Glass. Black or soft grey canvas lit by the two couples' colours, translucent cards, clear glass bars, buttons and sheets, Inter throughout.
 colors:
   canvas: "#f2f2f7"
-  surface: "#ffffff"
+  surface: "rgb(255 255 255 / .66)"
   label: "#1b1b1f"
   accent: "#007aff"
   dark-canvas: "#000000"
-  dark-surface: "#1c1c1e"
+  dark-surface: "rgb(255 255 255 / .1)"
   dark-accent: "#0a84ff"
 typography:
   family: "Inter (self-hosted variable font) for everything"
   body: "16px / 1.45"
   input: "16px minimum"
 rounded:
-  card: "22px"
-  sheet: "34px"
+  card: "26px"
+  sheet: "38px"
   pill: "999px"
 ---
 
 # Together
 
-Two couples, one household wallet. Since 2026-12-22 the look is **Apple Wallet style**: Sagar picked it from four tappable mockups (project files redesign-6/, `1-wallet.png`), replacing the Copilot style of 2026-12-21. Dark mode is true black with charcoal cards; light mode is iOS grey (`#f2f2f7`) with white cards. The only decoration is the soft green, white and pink colour card on Home (and the example on the welcome screen). Main buttons are white pills in dark and black pills in light; links, the active tab and the round + are blue. Inter is the only typeface. Amounts are one plain figure ("$408.45").
+Two couples, one household wallet. Since 2026-12-25 the look is **Liquid Glass**, after iOS 26 and later, replacing the solid cards of the Apple Wallet style (2026-12-22). What it kept: the layout, the colour card on Home, true black in dark mode, black or white main buttons, Inter, and one plain figure for amounts ("$408.45").
 
-The tab bar is a floating glass pill with four tabs and a separate round blue + beside it. Content blurs and fades underneath.
+Three layers, back to front:
+
+1. **Light** (`--light`): a still wash of couple A's blue, couple B's orange and a settled green at the screen's edges. It is what the glass picks up, and it is plain behind the clock so the status strip matches.
+2. **Frosted content** (`--surface`): cards and lists are translucent over the light but never blurred live, so long lists scroll as fast as before.
+3. **Clear glass**: the tab bar, round buttons, title fade, sheets and toasts blur what is behind them (`backdrop-filter`) and carry `--rim`, a bright edge where light catches. Glass swells under a finger. The active tab is a drop of clearer glass that stretches as it travels.
+
+Text sits on tints strong enough for 4.5:1. Increase Contrast makes every surface solid (Safari doesn't tell pages about Reduce Transparency).
+
+The tab bar is a floating glass pill with four tabs and a separate round blue + beside it. Content blurs and fades underneath. The page title has no bar: content softens as it slides under it. Sheets float 8px clear of the edges; full-height ones (the expense form) meet them.
 
 Home, top to bottom: the **colour card** (current sheet, days left, total spent, how it compares with last time, and what each couple paid on it), a slim **balance card** (who owes whom, with Settle up), the draft banner, **Latest** (four expenses), Coming up bills and **Where it went** (the running line against the last sheet, then the top four categories as bars). Open sheets are listed only on the Sheets tab.
 
@@ -44,10 +52,12 @@ Home, top to bottom: the **colour card** (current sheet, days left, total spent,
 - **People:** `--a` and `--b` with `-soft` and `-ink`. `.couple-a` / `.couple-b` expose them as `--c`, `--c-soft` and `--c-ink` to children.
 - **Categories:** `.tone-*` classes set `--t`, the solid colour of category circles and bars; icons on them are white Lucide lines, never emoji.
 - **Settings icons:** `.row-icon-*` set `--ri`; solid circles with a white icon.
-- **Glass:** `--glass`, `--glass-strong`, `--glass-edge`, `--glass-shadow` (navigation layer only).
+- **Glass:** `--glass`, `--glass-strong`, `--bar`, `--drop`, `--rim`, `--glass-shadow`. Live blur belongs to the layer above the content only.
+- **Solid pairs:** `--surface-solid` and `--sheet-solid`, for whatever must hide something: avatar rings, a swiped row, prompts.
+- **Light:** `--light`, made of `--aurora-a`, `--aurora-b`, `--aurora-c`.
 - **Shape and motion:** `--r-control`, `--r-inner`, `--r-card`; `--spring` (a `linear()` spring) and `--ease`.
 
-Dark mode redefines the same tokens under `:root[data-theme=dark]`; cards are flat in both modes.
+Dark mode redefines the same tokens under `:root[data-theme=dark]`; cards have a hairline of light in both modes.
 
 ## Type
 
@@ -65,7 +75,7 @@ Inter, a variable font served from `/fonts` (OFL); `--serif` is kept as the name
 
 ## Components (`public/app/ui.js`)
 
-- **Page:** large title that collapses into a glass top bar on scroll. The four tabs stay mounted, so each keeps its scroll and state.
+- **Page:** large title that collapses into the top bar on scroll. The four tabs stay mounted, so each keeps its scroll and state.
 - **Sheet:** a native `<dialog>` presented as a bottom sheet (a centred card on wide screens), opened before its first paint so it appears whole. Every sheet has a visible close; Escape, backdrop and drag close it through navigation so unsaved work can intercept.
 - **Colour card / balance card / category bars:** Home (`.pass`, `.balance`, `.cats` in screens.css; `spendCurve` in derive.js). The welcome screen's example (`.wallet`) shares the colour card's background.
 - **FairShareBar:** what each couple paid, with a tick at couple A's fair share. The gap between bar and tick is the debt.

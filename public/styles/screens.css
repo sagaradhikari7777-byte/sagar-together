@@ -1,7 +1,8 @@
 /*
  * Together · screens
- * Cards and content for each screen and flow. Content is solid; only the
- * navigation layer (layers.css) is glass.
+ * Cards and content for each screen and flow. Content is frosted: translucent
+ * over the ambient light but never blurred live, which keeps long lists quick.
+ * Real glass, with backdrop-filter, belongs to the layer above (layers.css).
  */
 
 /* ───────── Cards, sections, lists ───────── */
@@ -64,7 +65,7 @@ button.row:active:not(:disabled) { background: var(--fill-2); }
 
 /* ───────── Expense rows ───────── */
 .xrow { position: relative; overflow: hidden; }
-.xrow-actions { position: absolute; inset: 0 0 0 auto; display: flex; width: 148px; opacity: 0; transition: opacity 0s .4s; }
+.xrow-actions { position: absolute; inset: 0 0 0 auto; display: flex; width: 148px; opacity: 0; transition: opacity .05s; }
 /* Only drawn while the row is swiped, so no colour shows at a card's rounded corner. */
 .xrow:has(.xrow-front[style*=translate]) .xrow-actions, .xrow-actions:focus-within { opacity: 1; transition: none; }
 .xrow-actions button { display: grid; flex: 1; place-content: center; justify-items: center; gap: 3px; border: 0; color: #fff; font-size: .75rem; font-weight: 650; }
@@ -81,14 +82,16 @@ button.row:active:not(:disabled) { background: var(--fill-2); }
   min-height: 64px;
   padding: 10px 14px;
   border: 0;
-  background: var(--surface);
+  background: transparent;
   color: var(--label);
   text-align: left;
   touch-action: pan-y;
-  transition: transform .4s var(--spring), background-color .15s;
+  transition: transform .4s var(--spring), background-color 0s .35s;
 }
 .xrow-front.is-dragging { transition: none; }
-.xrow-front:active { background: color-mix(in srgb, var(--surface) 92%, var(--label)); }
+/* A swiped row covers the buttons behind it, so it turns solid. */
+.xrow-front[style*=translate], .xrow:has(.xrow-actions:focus-within) .xrow-front { background: var(--surface-solid); }
+.xrow-front:active:not([style*=translate]) { background: var(--fill-2); transition-delay: 0s; }
 .xrow-text { display: grid; flex: 1; gap: 2px; min-width: 0; }
 .xrow-title { overflow: hidden; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
 .xrow-meta { overflow: hidden; letter-spacing: -.018em; font-size: .8125rem; color: var(--label-2); white-space: nowrap; text-overflow: ellipsis; }
@@ -112,6 +115,8 @@ button.row:active:not(:disabled) { background: var(--fill-2); }
 /* ───────── Home ───────── */
 /* Apple Wallet style: the sheet is a colour card, with the balance in a slim card under it. */
 .pass, .wallet {
+  /* A thick edge of glass: bright where the light lands, tinted where it leaves. */
+  --pass-rim: inset 0 0 0 1px rgb(255 255 255 / .6), inset 2px 2px 2px -1px #ffffff, inset -2px -2px 3px -1px rgb(255 255 255 / .8), inset 0 -14px 24px -16px rgb(120 40 60 / .3);
   color: #1b1b1f;
   background:
     radial-gradient(130px 110px at 8% 100%, #5fd08a, rgb(95 208 138 / 0) 100%),
@@ -121,8 +126,8 @@ button.row:active:not(:disabled) { background: var(--fill-2); }
     radial-gradient(150px 100px at 0% 40%, #a7e3c4, rgb(167 227 196 / 0) 100%),
     linear-gradient(135deg, #fdfdfd, #ececf0);
 }
-button.card.pass { display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; min-height: 186px; padding: 16px 18px; border-radius: 20px; color: #1b1b1f; box-shadow: 0 10px 26px rgb(0 0 0 / .14), inset 0 0 0 1px rgb(255 255 255 / .56); }
-:root[data-theme=dark] button.card.pass { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .38); }
+button.card.pass { display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; min-height: 186px; padding: 16px 18px; border-radius: 28px; color: #1b1b1f; box-shadow: 0 14px 34px rgb(30 40 90 / .18), var(--pass-rim); }
+:root[data-theme=dark] button.card.pass { box-shadow: var(--pass-rim); }
 .pass-head, .pass-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; width: 100%; }
 .pass-head { align-items: baseline; font-size: .9375rem; font-weight: 600; }
 .pass-head strong { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
@@ -151,7 +156,7 @@ button.card.pass { display: flex; flex-direction: column; justify-content: flex-
 .spend-before { fill: none; stroke: var(--label-3); stroke-opacity: .7; stroke-width: 1.6; stroke-dasharray: 2 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .spend-now { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .spend-fill { fill: var(--accent-soft); stroke: none; }
-.spend-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.spend-dot { fill: var(--accent); stroke: var(--surface-solid); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .spend-axis { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: .75rem; color: var(--label-2); }
 .spend-key { display: flex; gap: 16px; font-size: .8125rem; color: var(--label-2); }
 .spend-key > span { display: inline-flex; align-items: center; gap: 6px; }
@@ -175,7 +180,7 @@ button.card.pass { display: flex; flex-direction: column; justify-content: flex-
 .bill-due.is-overdue { color: var(--danger); font-weight: 600; }
 
 /* The welcome screen's example balance, on the same colour card. */
-.wallet { position: relative; display: grid; gap: 2px; padding: 18px; overflow: hidden; border-radius: 22px; box-shadow: 0 18px 40px -18px rgb(0 0 0 / .4), inset 0 0 0 1px rgb(255 255 255 / .5); --label: #1b1b1f; --label-2: #3d3d44; --surface: #ffffff; --fill-2: rgb(255 255 255 / .6); --a: #0b63d1; --b: #a84400; }
+.wallet { position: relative; display: grid; gap: 2px; padding: 18px; overflow: hidden; border-radius: 28px; box-shadow: 0 18px 40px -18px rgb(0 0 0 / .4), var(--pass-rim); --label: #1b1b1f; --label-2: #3d3d44; --surface: #ffffff; --surface-solid: #ffffff; --fill-2: rgb(255 255 255 / .6); --a: #0b63d1; --b: #a84400; }
 .wallet-label { display: block; margin-bottom: 10px; font-size: .9375rem; font-weight: 600; }
 .wallet .amount-hero { font-size: clamp(3.2rem, 16vw, 4.25rem); }
 .wallet-line { margin: 6px 0 18px; font-size: 1.0625rem; font-weight: 550; }
@@ -189,7 +194,7 @@ button.card.pass { display: flex; flex-direction: column; justify-content: flex-
 .fair-bar > i:last-of-type { border-radius: 0 4px 4px 0; }
 .fair-a { background: var(--a); }
 .fair-b { background: var(--b); }
-.fair-tick { position: absolute; top: -5px; bottom: -5px; left: var(--x); width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--label); box-shadow: 0 0 0 2px var(--surface); }
+.fair-tick { position: absolute; top: -5px; bottom: -5px; left: var(--x); width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--label); box-shadow: 0 0 0 2px var(--surface-solid); }
 .fair-legend { display: flex; justify-content: space-between; gap: 8px; font-size: .8125rem; color: var(--label-2); }
 .fair-legend > span { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .fair-legend b { color: var(--label); font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -198,13 +203,13 @@ button.card.pass { display: flex; flex-direction: column; justify-content: flex-
 .flow { display: flex; align-items: flex-start; justify-content: center; gap: 8px; }
 .flow-end { display: grid; justify-items: center; gap: 6px; min-width: 0; max-width: 44%; }
 .flow-end small { max-width: 100%; overflow: hidden; font-size: .75rem; font-weight: 650; color: var(--label-2); text-align: center; white-space: nowrap; text-overflow: ellipsis; }
-.flow .pair { --ring: var(--sheet); }
+.flow .pair { --ring: var(--sheet-solid); }
 .flow .pair i { width: 50px; height: 50px; font-size: 1.1875rem; }
 .flow .pair i + i { margin-left: -12px; }
 .flow-line { position: relative; display: grid; flex: 1; place-items: center; min-width: 36px; max-width: 110px; height: 42px; }
 .flow-line i { position: absolute; top: 50%; right: 0; left: 0; height: 2px; margin-top: -1px; overflow: hidden; }
 .flow-line i::before { content: ""; position: absolute; top: 0; bottom: 0; left: -11px; right: 0; background: repeating-linear-gradient(90deg, var(--label-3) 0 6px, transparent 6px 11px); animation: flow 1s linear infinite; }
-.flow-line .icon { position: relative; width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: var(--surface); color: var(--label); stroke-width: 2.4; box-shadow: var(--card-shadow), inset 0 0 0 1px var(--separator); }
+.flow-line .icon { position: relative; width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: var(--surface-solid); color: var(--label); stroke-width: 2.4; box-shadow: var(--card-shadow), inset 0 0 0 1px var(--separator); }
 .flow.is-settled .flow-line i { opacity: .5; }
 .flow.is-settled .flow-line i::before { animation: none; }
 .flow.is-settled .flow-line .icon { background: var(--positive); color: #fff; box-shadow: none; }
@@ -258,7 +263,7 @@ button.card.pass { display: flex; flex-direction: column; justify-content: flex-
 .searchbar { display: grid; }
 .search { position: relative; display: flex; align-items: center; }
 .search > .icon { position: absolute; left: 15px; width: 18px; height: 18px; color: var(--label-3); pointer-events: none; }
-.search input { min-height: 46px; padding-right: 42px; padding-left: 42px; border-radius: 15px; background: var(--fill); }
+.search input { min-height: 46px; padding-right: 42px; padding-left: 42px; border-radius: 999px; background: var(--fill); }
 .search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
 .search-clear { position: absolute; right: 5px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: var(--label-3); }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -326,11 +331,11 @@ button.card.pass { display: flex; flex-direction: column; justify-content: flex-
 
 /* ───────── Household ───────── */
 .card.people { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; padding: 10px; }
-.people-couple { display: grid; align-content: start; gap: 4px; padding: 14px; border-radius: 18px; background: var(--c-soft); }
+.people-couple { display: grid; align-content: start; gap: 4px; padding: 14px; border-radius: 18px; background: color-mix(in srgb, var(--c-soft) 72%, transparent); box-shadow: var(--card-shadow); }
 .people-label { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; font-size: .6875rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--c-ink); }
 .people-label::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
 .person { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
-.person .avatar-lg { width: 44px; height: 44px; font-size: 1rem; background: color-mix(in srgb, var(--c) 26%, var(--surface)); }
+.person .avatar-lg { width: 44px; height: 44px; font-size: 1rem; background: color-mix(in srgb, var(--c) 30%, var(--c-soft)); }
 .person-text { display: grid; flex: 1; min-width: 0; }
 .person-text strong { font-size: 1rem; font-weight: 650; overflow-wrap: anywhere; }
 .person-text small { font-size: .8125rem; color: var(--label-2); }
@@ -397,7 +402,6 @@ button.card.pass { display: flex; flex-direction: column; justify-content: flex-
 /* A full form, like the original: every option is visible in labelled sections.
    The keypad docks above Save only while the amount is being entered. */
 .editor .sheet-body { gap: 10px; padding-top: 0; }
-.editor .sheet-foot { background: var(--sheet); }
 .editor-note { padding: 10px 14px; border-radius: 14px; background: var(--a-soft); color: var(--a-ink); font-size: .875rem; text-align: center; }
 .amount-entry { display: grid; align-content: center; justify-items: center; gap: 2px; width: 100%; min-height: 92px; padding: 0; border: 0; border-radius: var(--r-card); background: none; color: var(--label); }
 .amount-wrap { position: relative; }
@@ -452,10 +456,10 @@ button.field-row:active, label.field-row:active { background: var(--fill-2); }
 .person-pick i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--fill); font-size: 1.0625rem; font-weight: 700; font-style: normal; transition: background-color .15s, box-shadow .15s; }
 .person-pick > span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .person-pick.is-selected { color: var(--label); font-weight: 600; }
-.person-pick.is-selected i { background: var(--c-soft); color: var(--c-ink); box-shadow: 0 0 0 2.5px var(--sheet), 0 0 0 4.5px var(--c); }
-.split-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; border-radius: 16px; background: var(--fill); }
-.split-pick { min-width: 0; min-height: 44px; padding: 0 6px; border: 0; border-radius: 13px; background: none; color: var(--label-2); font-size: .9375rem; font-weight: 600; }
-.split-pick.is-selected { background: var(--thumb); color: var(--label); box-shadow: 0 1px 4px rgb(0 0 0 / .12); }
+.person-pick.is-selected i { background: var(--c-soft); color: var(--c-ink); box-shadow: 0 0 0 2.5px var(--sheet-solid), 0 0 0 4.5px var(--c); }
+.split-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; border-radius: 999px; background: var(--fill); }
+.split-pick { min-width: 0; min-height: 44px; padding: 0 6px; border: 0; border-radius: 999px; background: none; color: var(--label-2); font-size: .9375rem; font-weight: 600; }
+.split-pick.is-selected { background: var(--thumb); color: var(--label); box-shadow: 0 2px 8px rgb(20 30 70 / .14), var(--rim); }
 .keypad-dock { display: grid; gap: 8px; margin-bottom: 8px; animation: dock-in .22s var(--ease); }
 
 @keyframes dock-in { from { opacity: 0; transform: translateY(16px); } }
@@ -466,7 +470,7 @@ button.field-row:active, label.field-row:active { background: var(--fill-2); }
 .editor-foot { display: flex; gap: 10px; }
 .editor-foot .btn-danger-quiet { flex: none; width: 56px; min-height: 56px; padding: 0; }
 .editor-foot .btn-danger-quiet .icon { width: 22px; height: 22px; }
-.prompt { position: sticky; top: 0; z-index: 5; display: grid; gap: 4px; padding: 16px; border-radius: 20px; background: var(--surface); box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--separator); animation: prompt-in .45s var(--spring); }
+.prompt { position: sticky; top: 0; z-index: 5; display: grid; gap: 4px; padding: 16px; border-radius: 26px; background: var(--surface-solid); box-shadow: var(--glass-shadow), var(--rim); animation: prompt-in .45s var(--spring); }
 .prompt strong { font-size: 1.0625rem; }
 .prompt p { font-size: .875rem; color: var(--label-2); }
 .prompt-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -490,7 +494,7 @@ img.receipt-image { display: block; width: 100%; max-height: 320px; object-fit: 
 .timeline { position: relative; display: grid; gap: 18px; margin: 0; padding: 4px 0 4px 30px; list-style: none; }
 .timeline::before { content: ""; position: absolute; top: 12px; bottom: 12px; left: 9px; width: 2px; border-radius: 2px; background: var(--fill); }
 .timeline > li { position: relative; display: grid; gap: 2px; }
-.timeline > li::before { content: ""; position: absolute; top: 4px; left: -27px; width: 14px; height: 14px; border-radius: 50%; background: var(--sheet); box-shadow: inset 0 0 0 3px var(--a); }
+.timeline > li::before { content: ""; position: absolute; top: 4px; left: -27px; width: 14px; height: 14px; border-radius: 50%; background: var(--sheet-solid); box-shadow: inset 0 0 0 3px var(--a); }
 .timeline > li:last-child::before { box-shadow: inset 0 0 0 3px var(--b); }
 .timeline time { font-size: .8125rem; color: var(--label-3); }
 .timeline ul { display: grid; gap: 6px; margin: 8px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--surface); font-size: .875rem; color: var(--label-2); list-style: none; }
@@ -572,6 +576,13 @@ img.receipt-image { display: block; width: 100%; max-height: 320px; object-fit: 
   :root { --gutter: 14px; }
   .page-title { font-size: 1.875rem; }
   .sheet-body { padding-right: 14px; padding-left: 14px; }
+  /* No room for a floating sheet: it meets the edges. */
+  .sheet-panel { right: 0; bottom: var(--keyboard, 0px); left: 0; width: 100%; border-radius: 38px 38px 0 0; }
+  .sheet-body:last-child { border-radius: 0; }
+  .btn-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .btn-pair .btn { padding-inline: 8px; }
+  .settle-table { padding-inline: 12px; font-size: .8125rem; }
+  .settle-table :is(th, td) + :is(th, td) { padding-left: 8px; }
   .sheetcard-figures b { font-size: 1rem; }
   .trio-item { padding: 0 5px; font-size: .8125rem; }
   .tab span { font-size: .625rem; }
