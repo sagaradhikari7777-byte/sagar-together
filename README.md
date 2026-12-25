@@ -47,7 +47,9 @@ It uses Playwright when installed and checks the expense sheet at iPhone, keyboa
 - Changes to the Swift code still need a new build from Xcode.
 - `AppFiles.swift` serves those files inside the app and forwards `/api/household` and `/ocr/` to the production service. **A real household opened in the simulator is the live one**; use the sample household for testing.
 - `WebAppViewController.swift` connects sharing, copying, the status bar and outside links to iOS. It sets `window.TOGETHER_ORIGIN` so invitations and access links use the public address.
-- `GlassTabBar.swift` draws the tab bar and Add button natively: Liquid Glass on iOS 26 and later, a blurred material before that (launch a debug build with `-OlderGlass YES` to see it), and solid under Reduce Transparency or Increase Contrast. The page reports its tab through `window.TOGETHER_TAB_BAR` and listens for `native-tab`. Browsers keep the web tab bar.
+- `GlassTabBar.swift` draws the tab bar and Add button natively, and `GlassTopButtons.swift` the buttons at the top of each page. `GlassSurface.swift` gives them Liquid Glass on iOS 26 and later, a blurred material before that (launch a debug build with `-OlderGlass YES` to see it), and a solid surface under Reduce Transparency or Increase Contrast. Browsers keep the web versions.
+- The page reports its tab through `window.TOGETHER_TAB_BAR` and listens for `native-tab`. `public/app/native.js` describes the top buttons through `window.TOGETHER_TOP_BUTTONS` and presses the page's own button on `native-press`; a new header icon needs an SF Symbol there.
+- Pages can't rely on hearing about Reduce Transparency or Increase Contrast, so the app passes them to `theme-init.js`, which sets `is-solid`.
 
 ## Architecture
 

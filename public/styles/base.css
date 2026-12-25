@@ -453,12 +453,10 @@ input[type=checkbox][role=switch]:checked::before { transform: translateX(20px);
 }
 .toast.is-shown { opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); transition: opacity .3s var(--ease), transform .5s var(--spring), visibility 0s; }
 
-/* Solid surfaces for anyone who asks for more contrast (Increase Contrast on iPhone), or for
-   less transparency where the browser reports it; Safari doesn't. */
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  :root { --surface: #ffffff; --surface-2: #ffffff; --sheet: #f2f2f7; --fill: #e2e2ea; --fill-2: #ececf2; --fill-strong: #a5a5b0; --drop: #dcdce6; --glass: #ffffff; --glass-strong: #ffffff; --bar: #ffffff; --aurora-a: transparent; --aurora-b: transparent; --aurora-c: transparent; --separator: #b9b9c4; }
-  :root[data-theme=dark] { --surface: #1c1d22; --surface-2: #2a2b31; --sheet: #15151a; --fill: #34353c; --fill-2: #2a2b31; --fill-strong: #60616b; --thumb: #5a5b64; --drop: #4a4b54; --glass: #2a2b31; --glass-strong: #2a2b31; --bar: #2a2b31; --aurora-a: transparent; --aurora-b: transparent; --aurora-c: transparent; --separator: #5a5a64; }
-}
+/* Solid surfaces for anyone who asks for less transparency or more contrast. theme-init.js sets
+   the class: Safari never reports Reduce Transparency, so there the iPhone app passes it on. */
+:root.is-solid { --surface: #ffffff; --surface-2: #ffffff; --sheet: #f2f2f7; --fill: #e2e2ea; --fill-2: #ececf2; --fill-strong: #a5a5b0; --drop: #dcdce6; --glass: #ffffff; --glass-strong: #ffffff; --bar: #ffffff; --aurora-a: transparent; --aurora-b: transparent; --aurora-c: transparent; --separator: #b9b9c4; }
+:root.is-solid[data-theme=dark] { --surface: #1c1d22; --surface-2: #2a2b31; --sheet: #15151a; --fill: #34353c; --fill-2: #2a2b31; --fill-strong: #60616b; --thumb: #5a5b64; --drop: #4a4b54; --glass: #2a2b31; --glass-strong: #2a2b31; --bar: #2a2b31; --aurora-a: transparent; --aurora-b: transparent; --aurora-c: transparent; --separator: #5a5a64; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

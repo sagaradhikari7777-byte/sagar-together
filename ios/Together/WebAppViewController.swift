@@ -1,8 +1,8 @@
 import SwiftUI
 import WebKit
 
-/// Shows the Together web app full screen and connects it to iOS: the tab bar, the
-/// share sheet, the clipboard, the status bar and links that leave the app.
+/// Shows the Together web app full screen and connects it to iOS: the tab bar and
+/// top buttons, the share sheet, the clipboard, the status bar and links that leave the app.
 final class WebAppViewController: UIViewController {
     private var webView: WKWebView!
     private var themeObservation: NSKeyValueObservation?
@@ -12,6 +12,10 @@ final class WebAppViewController: UIViewController {
     private let tabs = TabBarModel()
     private lazy var tabBar = UIHostingController(rootView: GlassTabBar(model: tabs))
     private var tabBarShown = false
+    private let topButtons = TopButtonsModel()
+    private lazy var topBar = UIHostingController(rootView: GlassTopButtons(model: topButtons))
+    private let topHolder = TopButtonsHolder()
+    private var topInset: CGFloat = 0
 
     override var preferredStatusBarStyle: UIStatusBarStyle { darkPage ? .lightContent : .darkContent }
 
@@ -22,7 +26,7 @@ final class WebAppViewController: UIViewController {
         let configuration = WKWebViewConfiguration()
         configuration.setURLSchemeHandler(files, forURLScheme: AppFiles.scheme)
         let content = configuration.userContentController
-        content.addUserScript(WKUserScript(source: Self.bridge, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        addScripts(to: content)
         content.addScriptMessageHandler(WeakReplyHandler(self), contentWorld: .page, name: "native")
 
         webView = WKWebView(frame: view.bounds, configuration: configuration)
@@ -37,6 +41,7 @@ final class WebAppViewController: UIViewController {
         #endif
         view.addSubview(webView)
         addTabBar()
+        addTopButtons()
 
         // The app has its own light and dark setting, so the clock follows the page, not the phone.
         themeObservation = webView.observe(\.themeColor) { [weak self] webView, _ in
@@ -50,15 +55,18 @@ final class WebAppViewController: UIViewController {
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(left), name: UIApplication.didEnterBackgroundNotification, object: nil)
         center.addObserver(self, selector: #selector(returned), name: UIApplication.willEnterForegroundNotification, object: nil)
+        center.addObserver(self, selector: #selector(solidChanged), name: UIAccessibility.reduceTransparencyStatusDidChangeNotification, object: nil)
+        center.addObserver(self, selector: #selector(solidChanged), name: UIAccessibility.darkerSystemColorsStatusDidChangeNotification, object: nil)
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         placeTabBar()
+        placeTopButtons()
     }
 
     private func showNewest() {
-        showTabBar(false)
+        hideControls()
         files.root = SiteUpdater.newestCopy()
         webView.load(URLRequest(url: AppFiles.home))
     }
@@ -82,7 +90,23 @@ final class WebAppViewController: UIViewController {
         darkPage = white < 0.5
         view.backgroundColor = color
         tabBar.overrideUserInterfaceStyle = darkPage ? .dark : .light
+        topBar.overrideUserInterfaceStyle = tabBar.overrideUserInterfaceStyle
         setNeedsStatusBarAppearanceUpdate()
+    }
+
+    /// Pages can't rely on hearing about Reduce Transparency or Increase Contrast, so the app passes them on,
+    /// now and whenever the page loads.
+    private func addScripts(to content: WKUserContentController) {
+        let solid = "window.TOGETHER_SOLID = \(wantsSolid);"
+        content.removeAllUserScripts()
+        content.addUserScript(WKUserScript(source: solid + Self.bridge, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    }
+
+    private var wantsSolid: Bool { UIAccessibility.isReduceTransparencyEnabled || UIAccessibility.isDarkerSystemColorsEnabled }
+
+    @objc private func solidChanged() {
+        addScripts(to: webView.configuration.userContentController)
+        tellPage("native-solid", wantsSolid)
     }
 
     /// Browser features the web app expects, answered by iOS.
@@ -98,6 +122,7 @@ final class WebAppViewController: UIViewController {
       });
       window.TOGETHER_ORIGIN = '\(AppFiles.service.absoluteString)';
       window.TOGETHER_TAB_BAR = state => native({action: 'tabs', ...state});
+      window.TOGETHER_TOP_BUTTONS = state => native({action: 'top-buttons', ...state});
       define(navigator, 'standalone', true);
       define(navigator, 'canShare', () => true);
       define(navigator, 'share', async ({title, text, url, files} = {}) => {
@@ -116,8 +141,8 @@ final class WebAppViewController: UIViewController {
 /// show the bar, so it stays hidden for a page that draws its own.
 extension WebAppViewController {
     private func addTabBar() {
-        tabs.select = { [weak self] tab in self?.tabs.tab = tab; self?.tellPage(tab.rawValue) }
-        tabs.add = { [weak self] in self?.tellPage("add") }
+        tabs.select = { [weak self] tab in self?.tabs.tab = tab; self?.tellPage("native-tab", tab.rawValue) }
+        tabs.add = { [weak self] in self?.tellPage("native-tab", "add") }
         addChild(tabBar)
         tabBar.view.backgroundColor = .clear
         tabBar.safeAreaRegions = []
@@ -149,8 +174,40 @@ extension WebAppViewController {
                        initialSpringVelocity: 0, options: [.beginFromCurrentState, .allowUserInteraction], animations: move, completion: done)
     }
 
-    private func tellPage(_ name: String) {
-        webView.evaluateJavaScript("dispatchEvent(new CustomEvent('native-tab', {detail: '\(name)'}))")
+    private func hideControls() {
+        showTabBar(false)
+        showTopButtons([])
+    }
+
+    private func tellPage(_ event: String, _ detail: Any) {
+        webView.callAsyncJavaScript("dispatchEvent(new CustomEvent(event, {detail}))", arguments: ["event": event, "detail": detail], in: nil, in: .page)
+    }
+}
+
+// MARK: - Top buttons
+
+/// iOS draws a page's top buttons where the page has laid them out. A tap presses the page's own button.
+extension WebAppViewController {
+    private func addTopButtons() {
+        topButtons.press = { [weak self] id in self?.tellPage("native-press", id) }
+        topHolder.isButton = { [weak self] point in self?.topButtons.isButton(at: point) ?? false }
+        addChild(topBar)
+        topBar.view.backgroundColor = .clear
+        topBar.safeAreaRegions = []
+        topBar.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        topHolder.addSubview(topBar.view)
+        view.addSubview(topHolder)
+        topBar.didMove(toParent: self)
+    }
+
+    private func placeTopButtons() {
+        topHolder.frame = CGRect(x: 0, y: topInset, width: view.bounds.width, height: GlassTopButtons.height)
+        topBar.view.frame = topHolder.bounds
+    }
+
+    private func showTopButtons(_ buttons: [TopButton]) {
+        guard buttons != topButtons.buttons else { return }
+        withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : .smooth(duration: 0.3)) { topButtons.buttons = buttons }
     }
 }
 
@@ -164,6 +221,14 @@ extension WebAppViewController {
         case "tabs":
             if let tab = (body["tab"] as? String).flatMap(AppTab.init) { tabs.tab = tab }
             showTabBar(body["shown"] as? Bool ?? false)
+            return (true, nil)
+        case "top-buttons":
+            if let top = body["top"] as? Double, top != topInset {
+                topInset = top
+                placeTopButtons()
+            }
+            let shown = body["shown"] as? Bool ?? false
+            showTopButtons(shown ? (body["buttons"] as? [[String: Any]] ?? []).compactMap(TopButton.init) : [])
             return (true, nil)
         case "copy":
             UIPasteboard.general.string = body["text"] as? String
@@ -231,7 +296,7 @@ extension WebAppViewController: WKNavigationDelegate, WKUIDelegate {
 
     /// iOS ends the page's process when memory is short; bring the app back instead of a blank screen.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        showTabBar(false)
+        hideControls()
         webView.load(URLRequest(url: AppFiles.home))
     }
 }

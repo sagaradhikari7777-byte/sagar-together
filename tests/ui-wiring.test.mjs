@@ -242,8 +242,25 @@ test('the iPhone app draws the tab bar itself, and the page keeps it in step', (
   const shell = read('ios/Together/WebAppViewController.swift'), bar = read('ios/Together/GlassTabBar.swift');
   assert.match(main, /window\.TOGETHER_TAB_BAR \? NativeTabBar : TabBar/);
   assert.match(shell, /window\.TOGETHER_TAB_BAR = state => native\(\{action: 'tabs', \.\.\.state\}\)/);
-  assert.match(shell, /CustomEvent\('native-tab'/);
+  assert.match(shell, /tellPage\("native-tab", tab\.rawValue\)/);
   assert.match(main, /addEventListener\('native-tab', open\)/);
   const names = bar.match(/^\s+case (home.*)$/m)[1].split(', ');
   assert.deepEqual(names, Object.keys(registry('tabs')));
+});
+
+test('the iPhone app can draw every page header button, and passes on Reduce Transparency', () => {
+  const native = read('public/app/native.js'), shell = read('ios/Together/WebAppViewController.swift');
+  const known = Object.keys(Function(`return ${native.match(/symbols = (\{[^}]*\})/)[1]}`)());
+  // Each header icon needs a symbol, or that page falls back to its web buttons.
+  for (const file of ['screens/home.js', 'screens/activity.js', 'screens/sheets.js']) {
+    for (const [, actions] of read('public/app/' + file).matchAll(/actions=\$\{html`([\s\S]*?)`\}/g))
+      for (const [, name] of actions.matchAll(/nav-button[\s\S]*?<\$\{Icon\} name="(\w+)"/g)) assert.ok(known.includes(name), `${file}: ${name}`);
+  }
+  for (const name of ['back', 'sun', 'moon']) assert.ok(known.includes(name), name);
+  assert.match(shell, /window\.TOGETHER_TOP_BUTTONS = state => native\(\{action: 'top-buttons', \.\.\.state\}\)/);
+  assert.match(shell, /tellPage\("native-press", id\)/);
+  assert.match(native, /addEventListener\('native-press', press\)/);
+  assert.match(shell, /window\.TOGETHER_SOLID = /);
+  assert.match(read('public/theme-init.js'), /TOGETHER_SOLID[\s\S]*'is-solid'[\s\S]*native-solid/);
+  assert.match(read('public/styles/base.css'), /:root\.is-solid \{[^}]*--bar: #ffffff/);
 });

@@ -15,6 +15,13 @@
     meta.content = colour;
     if (!meta.isConnected) document.head.append(meta);
   };
+  // Solid surfaces instead of glass. Safari doesn't report every such setting, so the iPhone app passes them in.
+  const wantsSolid = window.matchMedia?.('(prefers-reduced-transparency: reduce), (prefers-contrast: more)');
+  let asked = !!window.TOGETHER_SOLID;
+  const paintSolid = () => root.classList.toggle('is-solid', asked || !!wantsSolid?.matches);
+  wantsSolid?.addEventListener?.('change', paintSolid);
+  window.addEventListener?.('native-solid', event => { asked = event.detail; paintSolid(); });
+  paintSolid();
   let theme = 'auto';
   try { theme = localStorage.getItem('together-theme') || 'auto'; } catch {}
   if (window.navigator?.standalone === true) root.classList.add('is-ios-app');

@@ -4,6 +4,7 @@ import {html, render, useEffect, useLayoutEffect, useRef, useState} from '../ven
 import {useStore, getState, setState, refresh, applyTheme, openLink, toast} from './store.js';
 import {installNavigation, go, present} from './nav.js';
 import {Icon, cx, SheetContext, TabActive, memo} from './ui.js';
+import {installTopButtons} from './native.js';
 import {ConfirmSheet, ActionsSheet} from './common.js';
 import {Home, LatestPage} from './screens/home.js';
 import {Activity, FiltersSheet} from './screens/activity.js';
@@ -65,6 +66,7 @@ function SheetHost() {
 function NativeTabBar() {
   const {nav} = useStore('nav'), tab = nav.tab, shown = !nav.sheets.length;
   useEffect(() => { window.TOGETHER_TAB_BAR({tab, shown}); }, [tab, shown]);
+  useEffect(installTopButtons, []);
   useEffect(() => {
     const open = ({detail}) => {
       if (getState().nav.sheets.length) return;

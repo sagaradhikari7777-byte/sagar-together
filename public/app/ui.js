@@ -4,6 +4,7 @@ import {html, h, Component, useEffect, useLayoutEffect, useRef, useState, create
 import {shapes} from '../icons.js';
 import {moneyParts, money, initials, members, coupleName, group, categoryLook, merchantColour} from './format.js';
 import {back} from './nav.js';
+import {syncTopButtons} from './native.js';
 
 export const cx = (...parts) => parts.filter(Boolean).join(' ');
 
@@ -50,7 +51,7 @@ export function useIncremental(total, {first = 30, step = 40, resetKey = ''} = {
 }
 
 export const Icon = ({name, class: className = ''}) =>
-  html`<svg class=${cx('icon', className)} viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML=${{__html: shapes[name] || shapes.other}}></svg>`;
+  html`<svg class=${cx('icon', className)} viewBox="0 0 24 24" aria-hidden="true" data-icon=${name} dangerouslySetInnerHTML=${{__html: shapes[name] || shapes.other}}></svg>`;
 
 /** Money with a quiet currency symbol and cents. */
 export const Amount = ({cents, class: className = '', sign = false, spoken = cents}) => {
@@ -137,6 +138,7 @@ export const Switch = ({checked, onChange, label}) =>
 export const TabActive = createContext(true);
 export function Page({title, eyebrow, back: showBack, actions, children, class: className = '', scrollKey}) {
   const scroller = useRef(), bar = useRef(), active = useContext(TabActive);
+  useEffect(syncTopButtons);
   // A hidden tab keeps its place; restore it in case the browser dropped it while hidden.
   useLayoutEffect(() => {
     const el = scroller.current, top = scrollMemory.get(scrollKey);

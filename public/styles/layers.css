@@ -50,6 +50,9 @@
 /* No bar and no line: content softens and fades as it slides under the title and glass buttons. */
 .topbar::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -18px; background: linear-gradient(var(--bg) var(--safe-top), color-mix(in srgb, var(--bg) 90%, transparent) 72%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); -webkit-mask: linear-gradient(#000 76%, transparent); mask: linear-gradient(#000 76%, transparent); opacity: 0; pointer-events: none; transition: opacity .25s; }
 .topbar.is-scrolled::before { opacity: 1; }
+.is-solid .topbar::before { inset: 0; background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask: none; mask: none; }
+/* The iPhone app is showing these in the system's glass (app/native.js). They keep their place. */
+.has-native-buttons .topbar .nav-button { visibility: hidden; }
 .topbar-title { max-width: 50vw; overflow: hidden; font-family: var(--serif); font-size: 1.0625rem; font-weight: 600; text-align: center; white-space: nowrap; text-overflow: ellipsis; opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .3s var(--ease); }
 .topbar.is-scrolled .topbar-title { opacity: 1; transform: none; }
 .topbar-side { display: flex; align-items: center; gap: 8px; min-width: 40px; }
@@ -128,6 +131,7 @@
 /* The veil sits behind the bar, softening and fading whatever scrolls underneath. */
 .tabbar-veil { position: fixed; z-index: 29; right: 0; bottom: 0; left: 0; height: calc(104px + var(--safe-bottom)); pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 78%, transparent) 88%); }
 .tabbar-veil::before { content: ""; position: absolute; inset: 0; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); -webkit-mask: linear-gradient(transparent, #000 60%); mask: linear-gradient(transparent, #000 60%); }
+.is-solid .tabbar-veil::before { display: none; }
 /* The system's glass bends what is behind it, so the page stays sharp and only its last edge fades. */
 .tabbar-veil.is-native { height: calc(28px + var(--safe-bottom)); }
 .tabbar-veil.is-native::before { display: none; }
