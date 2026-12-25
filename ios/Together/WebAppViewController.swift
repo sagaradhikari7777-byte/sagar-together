@@ -1,14 +1,17 @@
-import UIKit
+import SwiftUI
 import WebKit
 
-/// Shows the Together web app full screen and connects it to iOS: the share
-/// sheet, the clipboard, the status bar and links that leave the app.
+/// Shows the Together web app full screen and connects it to iOS: the tab bar, the
+/// share sheet, the clipboard, the status bar and links that leave the app.
 final class WebAppViewController: UIViewController {
     private var webView: WKWebView!
     private var themeObservation: NSKeyValueObservation?
     private var darkPage = false
     private let files = AppFiles()
     private var leftAt: Date?
+    private let tabs = TabBarModel()
+    private lazy var tabBar = UIHostingController(rootView: GlassTabBar(model: tabs))
+    private var tabBarShown = false
 
     override var preferredStatusBarStyle: UIStatusBarStyle { darkPage ? .lightContent : .darkContent }
 
@@ -33,6 +36,7 @@ final class WebAppViewController: UIViewController {
         webView.isInspectable = true
         #endif
         view.addSubview(webView)
+        addTabBar()
 
         // The app has its own light and dark setting, so the clock follows the page, not the phone.
         themeObservation = webView.observe(\.themeColor) { [weak self] webView, _ in
@@ -48,7 +52,13 @@ final class WebAppViewController: UIViewController {
         center.addObserver(self, selector: #selector(returned), name: UIApplication.willEnterForegroundNotification, object: nil)
     }
 
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        placeTabBar()
+    }
+
     private func showNewest() {
+        showTabBar(false)
         files.root = SiteUpdater.newestCopy()
         webView.load(URLRequest(url: AppFiles.home))
     }
@@ -71,6 +81,7 @@ final class WebAppViewController: UIViewController {
         color.getWhite(&white, alpha: nil)
         darkPage = white < 0.5
         view.backgroundColor = color
+        tabBar.overrideUserInterfaceStyle = darkPage ? .dark : .light
         setNeedsStatusBarAppearanceUpdate()
     }
 
@@ -86,6 +97,7 @@ final class WebAppViewController: UIViewController {
         reader.readAsDataURL(file);
       });
       window.TOGETHER_ORIGIN = '\(AppFiles.service.absoluteString)';
+      window.TOGETHER_TAB_BAR = state => native({action: 'tabs', ...state});
       define(navigator, 'standalone', true);
       define(navigator, 'canShare', () => true);
       define(navigator, 'share', async ({title, text, url, files} = {}) => {
@@ -98,6 +110,50 @@ final class WebAppViewController: UIViewController {
     """
 }
 
+// MARK: - Tab bar
+
+/// iOS draws the tab bar over the page. The page says which tab is open and when to
+/// show the bar, so it stays hidden for a page that draws its own.
+extension WebAppViewController {
+    private func addTabBar() {
+        tabs.select = { [weak self] tab in self?.tabs.tab = tab; self?.tellPage(tab.rawValue) }
+        tabs.add = { [weak self] in self?.tellPage("add") }
+        addChild(tabBar)
+        tabBar.view.backgroundColor = .clear
+        tabBar.safeAreaRegions = []
+        view.addSubview(tabBar.view)
+        tabBar.didMove(toParent: self)
+        tabBar.view.isHidden = true
+        tabBar.view.transform = Self.lowered
+    }
+
+    private static let lowered = CGAffineTransform(translationX: 0, y: 130)
+
+    /// The same place the web app keeps its own bar.
+    private func placeTabBar() {
+        let bottom = max(16, view.safeAreaInsets.bottom - 8), height = GlassTabBar.height
+        tabBar.view.bounds.size = CGSize(width: min(480, view.bounds.width - 28), height: height)
+        tabBar.view.center = CGPoint(x: view.bounds.midX, y: view.bounds.maxY - bottom - height / 2)
+    }
+
+    /// Slides the bar away while a panel covers the page. Glass can't fade, so it moves.
+    private func showTabBar(_ shown: Bool) {
+        guard shown != tabBarShown else { return }
+        tabBarShown = shown
+        if shown { tabBar.view.isHidden = false }
+        tabBar.view.isUserInteractionEnabled = shown
+        let move = { self.tabBar.view.transform = shown ? .identity : Self.lowered }
+        let done = { (_: Bool) in self.tabBar.view.isHidden = !self.tabBarShown }
+        if UIAccessibility.isReduceMotionEnabled { move(); return done(true) }
+        UIView.animate(withDuration: shown ? 0.45 : 0.25, delay: 0, usingSpringWithDamping: shown ? 0.85 : 1,
+                       initialSpringVelocity: 0, options: [.beginFromCurrentState, .allowUserInteraction], animations: move, completion: done)
+    }
+
+    private func tellPage(_ name: String) {
+        webView.evaluateJavaScript("dispatchEvent(new CustomEvent('native-tab', {detail: '\(name)'}))")
+    }
+}
+
 // MARK: - Messages from the page
 
 extension WebAppViewController {
@@ -105,6 +161,10 @@ extension WebAppViewController {
         guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.protocol == AppFiles.scheme,
               let body = message.body as? [String: Any] else { return (nil, "Not allowed") }
         switch body["action"] as? String {
+        case "tabs":
+            if let tab = (body["tab"] as? String).flatMap(AppTab.init) { tabs.tab = tab }
+            showTabBar(body["shown"] as? Bool ?? false)
+            return (true, nil)
         case "copy":
             UIPasteboard.general.string = body["text"] as? String
             return (true, nil)
@@ -170,5 +230,8 @@ extension WebAppViewController: WKNavigationDelegate, WKUIDelegate {
     }
 
     /// iOS ends the page's process when memory is short; bring the app back instead of a blank screen.
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.load(URLRequest(url: AppFiles.home)) }
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        showTabBar(false)
+        webView.load(URLRequest(url: AppFiles.home))
+    }
 }

@@ -58,6 +58,24 @@ function SheetHost() {
   return html`${useExiting(nav.sheets).map(({item, closing}) => { const C = sheets[item.type]; return C ? html`<${SheetContext.Provider} key=${item.key} value=${closing ? CLOSING : OPEN}><${view(C)} sheetKey=${item.key} closing=${closing} ...${item.props}/><//>` : ''; })}`;
 }
 
+/**
+ * The iPhone app draws the bar itself, in the system's glass (GlassTabBar.swift).
+ * The page tells it which tab is open, and to step aside while a sheet is up.
+ */
+function NativeTabBar() {
+  const {nav} = useStore('nav'), tab = nav.tab, shown = !nav.sheets.length;
+  useEffect(() => { window.TOGETHER_TAB_BAR({tab, shown}); }, [tab, shown]);
+  useEffect(() => {
+    const open = ({detail}) => {
+      if (getState().nav.sheets.length) return;
+      if (detail === 'add') openAddExpense(); else if (tabs[detail]) go(detail);
+    };
+    addEventListener('native-tab', open);
+    return () => { removeEventListener('native-tab', open); window.TOGETHER_TAB_BAR({shown: false}); };
+  }, []);
+  return html`<div class="tabbar-veil is-native" aria-hidden="true"></div>`;
+}
+
 function TabBar() {
   const {nav} = useStore('nav');
   const order = ['home', 'activity', 'sheets', 'household'], index = order.indexOf(nav.tab);
@@ -128,7 +146,7 @@ function Shell() {
       return html`<section key=${'tab-' + id} class=${cx('page', 'page-root', active ? 'is-active' : 'is-hidden', active && !top && 'is-top')} data-tab-page=${id} inert=${active && top > 0}><${TabActive.Provider} value=${active}><${Tab}/><//></section>`;
     })}
     ${pushed.map(({item: p, closing}, i) => { const P = view(pages[p.type]); return html`<section key=${p.key} class=${cx('page', 'page-pushed', closing ? 'is-leaving' : i === top - 1 && 'is-top')} inert=${closing || i !== top - 1}><${P} ...${p.props}/></section>`; })}
-    <${TabBar}/>
+    <${window.TOGETHER_TAB_BAR ? NativeTabBar : TabBar}/>
   </div>`;
 }
 

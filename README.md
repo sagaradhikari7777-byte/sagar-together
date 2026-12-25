@@ -47,6 +47,7 @@ It uses Playwright when installed and checks the expense sheet at iPhone, keyboa
 - Changes to the Swift code still need a new build from Xcode.
 - `AppFiles.swift` serves those files inside the app and forwards `/api/household` and `/ocr/` to the production service. **A real household opened in the simulator is the live one**; use the sample household for testing.
 - `WebAppViewController.swift` connects sharing, copying, the status bar and outside links to iOS. It sets `window.TOGETHER_ORIGIN` so invitations and access links use the public address.
+- `GlassTabBar.swift` draws the tab bar and Add button natively: Liquid Glass on iOS 26 and later, a blurred material before that (launch a debug build with `-OlderGlass YES` to see it), and solid under Reduce Transparency or Increase Contrast. The page reports its tab through `window.TOGETHER_TAB_BAR` and listens for `native-tab`. Browsers keep the web tab bar.
 
 ## Architecture
 

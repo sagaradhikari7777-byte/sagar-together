@@ -237,3 +237,13 @@ test('a veil blurs content under the tab bar, and Activity says when an open she
   assert.match(read('public/styles/layers.css'), /\.tabbar-veil::before \{[^}]*backdrop-filter: blur/);
   assert.match(read('public/app/screens/activity.js'), /is open` : `\$\{openSheets\.length\} sheets are open`/);
 });
+
+test('the iPhone app draws the tab bar itself, and the page keeps it in step', () => {
+  const shell = read('ios/Together/WebAppViewController.swift'), bar = read('ios/Together/GlassTabBar.swift');
+  assert.match(main, /window\.TOGETHER_TAB_BAR \? NativeTabBar : TabBar/);
+  assert.match(shell, /window\.TOGETHER_TAB_BAR = state => native\(\{action: 'tabs', \.\.\.state\}\)/);
+  assert.match(shell, /CustomEvent\('native-tab'/);
+  assert.match(main, /addEventListener\('native-tab', open\)/);
+  const names = bar.match(/^\s+case (home.*)$/m)[1].split(', ');
+  assert.deepEqual(names, Object.keys(registry('tabs')));
+});

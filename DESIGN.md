@@ -31,7 +31,7 @@ Three layers, back to front:
 
 Text sits on tints strong enough for 4.5:1. Increase Contrast makes every surface solid (Safari doesn't tell pages about Reduce Transparency).
 
-The tab bar is a floating glass pill with four tabs and a separate round blue + beside it. Content blurs and fades underneath. The page title has no bar: content softens as it slides under it. Sheets float 8px clear of the edges; full-height ones (the expense form) meet them.
+The tab bar is a floating glass pill with four tabs and a separate round blue + beside it. The iPhone app draws it natively in the system's Liquid Glass (`ios/Together/GlassTabBar.swift`), in the same place and size. Content blurs and fades underneath. The page title has no bar: content softens as it slides under it. Sheets float 8px clear of the edges; full-height ones (the expense form) meet them.
 
 Home, top to bottom: the **colour card** (current sheet, days left, total spent, how it compares with last time, and what each couple paid on it), a slim **balance card** (who owes whom, with Settle up), the draft banner, **Latest** (four expenses), Coming up bills and **Where it went** (the running line against the last sheet, then the top four categories as bars). Open sheets are listed only on the Sheets tab.
 
