@@ -142,7 +142,7 @@ const scrollMemory = new Map();
 /** Set by the sheet host: whether this layer is animating out. */
 export const SheetContext = createContext({closing: false});
 export function Sheet({title, size = 'auto', class: className = '', left, right, onClose, children, footer, closing, labelId}) {
-  const dialog = useRef(), panel = useRef(), heading = useRef();
+  const dialog = useRef(), panel = useRef(), heading = useRef(), body = useRef();
   closing = closing || useContext(SheetContext).closing;
   const close = () => (onClose || back)();
   const leaving = useRef(closing); leaving.current = closing;
@@ -166,31 +166,68 @@ export function Sheet({title, size = 'auto', class: className = '', left, right,
     return () => { mounted = false; d.removeEventListener('cancel', onCancel); d.removeEventListener('close', onClosed); };
   }, []);
   const drag = useRef(null);
-  const onPointerDown = event => {
-    if (event.button !== 0 || event.target.closest('button,input,select,textarea,a')) return;
-    drag.current = {y: event.clientY, t: Date.now(), dy: 0};
-    event.currentTarget.setPointerCapture(event.pointerId);
+  const grab = y => {
+    drag.current = {y, t: Date.now(), dy: 0};
     panel.current.classList.add('is-dragging');
   };
-  const onPointerMove = event => {
+  const pull = y => {
     if (!drag.current) return;
-    drag.current.dy = Math.max(0, event.clientY - drag.current.y);
+    drag.current.dy = Math.max(0, y - drag.current.y);
     panel.current.style.transform = `translateY(${drag.current.dy}px)`;
   };
-  const onPointerUp = () => {
+  const settle = () => { if (panel.current) panel.current.style.transform = ''; };
+  const release = cancelled => {
     if (!drag.current) return;
     const {dy, t} = drag.current, fast = dy / Math.max(1, Date.now() - t) > .6;
     drag.current = null;
     panel.current.classList.remove('is-dragging');
-    panel.current.style.transform = '';
-    if (dy > 140 || (fast && dy > 40)) close();
+    if (cancelled === true || !(dy > 140 || (fast && dy > 40))) return settle();
+    // Leave from where the finger let go; spring back if a guard keeps the sheet open.
+    close();
+    setTimeout(() => { if (!leaving.current) settle(); }, 150);
   };
+  const onPointerDown = event => {
+    if (event.button !== 0 || event.target.closest('button,input,select,textarea,a')) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    grab(event.clientY);
+  };
+  const onPointerMove = event => pull(event.clientY);
+  const latest = useRef(); latest.current = {grab, pull, release};
+  // Pulling down on content that is already at its top moves the whole sheet, as on iPhone.
+  // The first movement decides, so scrolling and sideways swipes are left alone.
+  useEffect(() => {
+    const el = body.current;
+    let start = null, pulling = false;
+    const onStart = event => {
+      const touch = event.touches[0];
+      start = event.touches.length === 1 && el.scrollTop <= 0 && !event.target.closest('input,select,textarea,.slide,.linkbox') ? {x: touch.clientX, y: touch.clientY} : null;
+    };
+    const onMove = event => {
+      if (!start) return;
+      const {clientX: x, clientY: y} = event.touches[0];
+      if (!pulling) {
+        const dy = y - start.y;
+        if (!dy && x === start.x) return;
+        if (dy <= 0 || dy <= Math.abs(x - start.x) || !event.cancelable) { start = null; return; }
+        pulling = true;
+        latest.current.grab(start.y);
+      }
+      event.preventDefault();
+      latest.current.pull(y);
+    };
+    const onEnd = event => { if (pulling) latest.current.release(event.type === 'touchcancel'); start = null; pulling = false; };
+    el.addEventListener('touchstart', onStart, {passive: true});
+    el.addEventListener('touchmove', onMove, {passive: false});
+    el.addEventListener('touchend', onEnd);
+    el.addEventListener('touchcancel', onEnd);
+    return () => { el.removeEventListener('touchstart', onStart); el.removeEventListener('touchmove', onMove); el.removeEventListener('touchend', onEnd); el.removeEventListener('touchcancel', onEnd); };
+  }, []);
   const id = useRef(labelId || 'sheet-title-' + Math.random().toString(36).slice(2, 8)).current;
   // Every sheet keeps a visible way out: top right, or top left when that holds an action.
   const closeButton = html`<button type="button" class="nav-button" onClick=${close} aria-label="Close"><${Icon} name="close"/></button>`;
   return html`<dialog ref=${dialog} class=${cx('sheet', 'sheet-' + size, className, closing && 'is-closing')} aria-labelledby=${id} onClick=${event => { if (event.target === dialog.current) close(); }}>
     <div class="sheet-panel" ref=${panel}>
-      <header class="sheet-head" onPointerDown=${onPointerDown} onPointerMove=${onPointerMove} onPointerUp=${onPointerUp} onPointerCancel=${onPointerUp}>
+      <header class="sheet-head" onPointerDown=${onPointerDown} onPointerMove=${onPointerMove} onPointerUp=${release} onPointerCancel=${() => release(true)}>
         <span class="sheet-grabber" aria-hidden="true"></span>
         <div class="sheet-bar">
           <div class="sheet-side">${left === undefined && right ? closeButton : left}</div>
@@ -198,7 +235,7 @@ export function Sheet({title, size = 'auto', class: className = '', left, right,
           <div class="sheet-side sheet-side-end">${right === undefined ? closeButton : right}</div>
         </div>
       </header>
-      <div class="sheet-body">${children}</div>
+      <div class="sheet-body" ref=${body}>${children}</div>
       ${footer && html`<footer class="sheet-foot">${footer}</footer>`}
     </div>
   </dialog>`;

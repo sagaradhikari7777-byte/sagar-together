@@ -76,7 +76,7 @@ Inter, a variable font served from `/fonts` (OFL); `--serif` is kept as the name
 ## Components (`public/app/ui.js`)
 
 - **Page:** large title that collapses into the top bar on scroll. The four tabs stay mounted, so each keeps its scroll and state.
-- **Sheet:** a native `<dialog>` presented as a bottom sheet (a centred card on wide screens), opened before its first paint so it appears whole. Every sheet has a visible close; Escape, backdrop and drag close it through navigation so unsaved work can intercept.
+- **Sheet:** a native `<dialog>` presented as a bottom sheet (a centred card on wide screens), opened before its first paint so it appears whole. Every sheet has a visible close; Escape, backdrop and drag close it through navigation so unsaved work can intercept. Dragging works from the title and, once content is at its top, from anywhere in the sheet. Content fades out under the title and above a fixed footer, never cut in a line.
 - **Colour card / balance card / category bars:** Home (`.pass`, `.balance`, `.cats` in screens.css; `spendCurve` in derive.js). The welcome screen's example (`.wallet`) shares the colour card's background.
 - **FairShareBar:** what each couple paid, with a tick at couple A's fair share. The gap between bar and tick is the debt.
 - **Flow:** payer couple → receiver couple with stacked initials.

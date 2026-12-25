@@ -401,7 +401,7 @@ button.card.pass { display: flex; flex-direction: column; justify-content: flex-
 /* ───────── Expense editor ───────── */
 /* A full form, like the original: every option is visible in labelled sections.
    The keypad docks above Save only while the amount is being entered. */
-.editor .sheet-body { gap: 10px; padding-top: 0; }
+.editor .sheet-body { gap: 10px; padding-top: 26px; }
 .editor-note { padding: 10px 14px; border-radius: 14px; background: var(--a-soft); color: var(--a-ink); font-size: .875rem; text-align: center; }
 .amount-entry { display: grid; align-content: center; justify-items: center; gap: 2px; width: 100%; min-height: 92px; padding: 0; border: 0; border-radius: var(--r-card); background: none; color: var(--label); }
 .amount-wrap { position: relative; }

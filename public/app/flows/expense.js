@@ -38,7 +38,8 @@ export function ExpenseEditor({sheetKey, id, preset = {}, resume, closing}) {
     return {values: {merchant: preset.merchant || '', amount: preset.cents ? (preset.cents / 100).toFixed(2) : '', category: preset.category || prefs.category, date: preset.date || today(), payer: String(preset.payer ?? data.seat), split: preset.split || prefs.split, sheet: sheet?.id || '', notes: preset.notes || ''}, receipt: ''};
   });
   const [v, setV] = useState(initial.values), [receipt, setReceipt] = useState(initial.receipt);
-  const [fresh, setFresh] = useState(!!(existing || preset.cents || resume?.values.amount));
+  // A ref, not state: two quick key presses can land before the next render.
+  const fresh = useRef(!!(existing || preset.cents || resume?.values.amount));
   const [error, setError] = useState(''), [duplicate, setDuplicate] = useState(''), [prompt, setPrompt] = useState(false);
   const [draftNote, setDraftNote] = useState(resume ? 'Recovered draft · check it before saving' : '');
   const [receiptBusy, setReceiptBusy] = useState(false);
@@ -78,7 +79,7 @@ export function ExpenseEditor({sheetKey, id, preset = {}, resume, closing}) {
     persist(); setPrompt(true); return false;
   }), [receiptBusy]);
 
-  const press = key => { setV(cur => ({...cur, amount: applyKey(cur.amount, key, fresh)})); setFresh(false); setError(''); setDuplicate(''); };
+  const press = key => { const first = fresh.current; fresh.current = false; setV(cur => ({...cur, amount: applyKey(cur.amount, key, first)})); setError(''); setDuplicate(''); };
   const cents = centsOf(v.amount), isExpr = operator.test(v.amount);
   const shortcuts = id ? [] : shortcutMerchants(data, data.seat).filter(m => m !== v.merchant);
   const pickMerchant = name => {
