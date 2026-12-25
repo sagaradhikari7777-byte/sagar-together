@@ -42,7 +42,7 @@ Home, top to bottom: the **colour card** (current sheet, days left, total spent,
 3. **Numbers first.** Amounts use tabular figures and read as one plain figure. Screen readers get the plain amount.
 4. **Native feel.** Bottom sheets with a grabber and drag-to-dismiss, a custom keypad for amounts, swipe actions on rows, 44pt targets, 16px inputs so iOS never zooms, and the iPhone edge-back gesture in the installed app.
 5. **Deliberate money actions.** Recording a payment is a slide, not a tap. Destructive actions always confirm.
-6. **Quick, then still.** Sheets rise a short way and fade in as one piece; the tab thumb and segmented controls use a spring curve. Only transform and opacity animate, and only the dashed payment flow loops. Everything stops under `prefers-reduced-motion`.
+6. **Quick, then still.** Sheets rise a short way and fade in as one piece; the tab thumb and segmented controls use a spring curve. Only transform and opacity animate, and only the dashed payment flow loops. Movement follows the finger: a flicked sheet leaves at the speed it was let go, the page beneath an edge swipe comes back with it, and the tab bar's drop can be slid along. An opened expense brings its merchant mark from the tapped row, and Home's amounts count to their new value. Everything stops under `prefers-reduced-motion`.
 
 ## Tokens (`public/styles/base.css`)
 

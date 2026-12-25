@@ -118,6 +118,13 @@
 .tabbar-thumb.is-moved-b::before { animation: drop-b .5s var(--ease); }
 @keyframes drop-a { 35% { transform: scale(1.22, .84); } 70% { transform: scale(.95, 1.05); } }
 @keyframes drop-b { 35% { transform: scale(1.22, .84); } 70% { transform: scale(.95, 1.05); } }
+/* Sliding a finger along the bar carries the drop with it. */
+.tabbar-pill { touch-action: none; }
+.tabbar-thumb::before { transition: transform .35s var(--spring); }
+.is-scrubbing .tabbar-thumb { transition: none; }
+.is-scrubbing .tabbar-thumb::before { animation: none; transform: scale(1.12, 1.1); }
+.is-scrubbing .tab.is-active:not(.is-near) { color: var(--label); }
+.is-scrubbing .tab.is-near { color: var(--link); }
 /* The veil sits behind the bar, softening and fading whatever scrolls underneath. */
 .tabbar-veil { position: fixed; z-index: 29; right: 0; bottom: 0; left: 0; height: calc(104px + var(--safe-bottom)); pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 78%, transparent) 88%); }
 .tabbar-veil::before { content: ""; position: absolute; inset: 0; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); -webkit-mask: linear-gradient(transparent, #000 60%); mask: linear-gradient(transparent, #000 60%); }
@@ -175,6 +182,9 @@ dialog.sheet.is-closing::backdrop { animation: fade-out .3s var(--ease) forwards
 .sheet-full .sheet-panel { right: 0; bottom: var(--keyboard, 0px); left: 0; width: min(100%, 600px); height: calc(100dvh - var(--safe-top) - 10px - var(--keyboard, 0px)); max-height: none; border-radius: 38px 38px 0 0; }
 dialog.sheet.is-closing { pointer-events: none; }
 dialog.sheet.is-closing .sheet-panel { animation: sheet-down .3s var(--ease) forwards; }
+/* Let go mid-flick, the sheet carries on off the screen at the finger's speed. */
+dialog.sheet.is-closing .sheet-panel.is-flung { animation: sheet-fling var(--fling, .26s) cubic-bezier(.3, .55, .55, 1) forwards; }
+@keyframes sheet-fling { to { translate: 0 calc(100% + 24px); } }
 @keyframes sheet-up { from { translate: 0 48px; opacity: 0; } }
 @keyframes sheet-down { to { translate: 0 48px; opacity: 0; } }
 @keyframes fade-in { from { opacity: 0; } }

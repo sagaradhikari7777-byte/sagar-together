@@ -1,4 +1,4 @@
-import {html, useState, useEffect, useRef} from '../../vendor/preact-htm.js';
+import {html, useState, useEffect, useLayoutEffect, useRef} from '../../vendor/preact-htm.js';
 import {canManageExpenseAs} from '../../expense-policy.js';
 import {catalogValues} from '../../catalog.js';
 import {writeDraft} from '../../drafts.js';
@@ -7,8 +7,8 @@ import {repeatPreset} from '../../journal.js';
 import {useStore, getState, save, toast, entryPreferences, savedDraft, clearDraft, draftsChanged, draftStore, currentDraftKey, loadReceipt} from '../store.js';
 import {expenseById, sheetsById, orderedSheets, shortcutMerchants, lastCategory} from '../derive.js';
 import {present, replace, closeSheet, guardClose, back} from '../nav.js';
-import {Sheet, Icon, Amount, Avatar, MerchantMark, Keypad, Pill, Group, Row, Dot, cx} from '../ui.js';
-import {deleteExpense, coupleImpact} from '../common.js';
+import {Sheet, Icon, Amount, Avatar, MerchantMark, Keypad, Pill, Group, Row, Dot, cx, flyFrom} from '../ui.js';
+import {deleteExpense, coupleImpact, launch} from '../common.js';
 import {operator, centsOf, applyKey, groupThousands, draftAmount} from '../amount-entry.js';
 import {money, today, dayLabel, longDate, shortDate, group, otherCouple, coupleName, firstName, initials, categoryLook, stamp} from '../format.js';
 
@@ -328,7 +328,8 @@ export function DraftChoice({sheetKey, preset}) {
 // ───────── Details ─────────
 export function ExpenseDetail({id}) {
   const {data} = useStore('data'), e = expenseById(data).get(id);
-  const [image, setImage] = useState(''), [status, setStatus] = useState('');
+  const [image, setImage] = useState(''), [status, setStatus] = useState(''), hero = useRef();
+  useLayoutEffect(() => { flyFrom(hero.current?.querySelector('.mark'), launch.rect); launch.rect = null; }, []);
   if (!e) return html`<${Sheet} title="Expense" class="sheet-compact"><p class="sheet-lede">This expense was removed.</p><//>`;
   const sheet = data.sheets.find(s => s.id === e.sheet), archived = sheet?.archived;
   const manageable = canManageExpenseAs(e, data.seat), editable = manageable && !archived;
@@ -336,7 +337,7 @@ export function ExpenseDetail({id}) {
   const aShare = e.split === 'half' ? Math.floor(e.cents / 2) : e.split === 'a' ? e.cents : 0;
   const show = async () => { setStatus('Opening receipt…'); try { setImage(await loadReceipt(e)); setStatus(''); } catch (err) { setStatus(err.message); } };
   return html`<${Sheet} title=${e.merchant} size="large">
-    <div class="detail-hero">
+    <div class="detail-hero" ref=${hero}>
       <${MerchantMark} name=${e.merchant} size="xl"/>
       <${Amount} cents=${e.cents} class="amount-xl"/>
       <p>${e.category} · ${dayLabel(e.date)}</p>

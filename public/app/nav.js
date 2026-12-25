@@ -53,6 +53,31 @@ function syncGuard() {
   if (needed && !guarded) { history.pushState({together: true}, ''); guarded = true; }
   else if (!needed && guarded) { guarded = false; ignorePop = true; history.back(); }
 }
+// ───────── Edge swipe ─────────
+/** The pushed page follows the finger and the one beneath slides back in with it. */
+function swipedPages() {
+  const {pages, sheets} = nav();
+  if (sheets.length || !pages.length) return null;
+  const pushed = [...document.querySelectorAll('.page-pushed:not(.is-leaving)')];
+  return {top: pushed[pushed.length - 1], under: pushed[pushed.length - 2] || document.querySelector('.page-root.is-active')};
+}
+let swiped = null;
+function dragPage(x) {
+  swiped ||= swipedPages();
+  if (!swiped?.top || !swiped.under) return;
+  swiped.top.style.transition = swiped.under.style.transition = 'none';
+  swiped.top.style.transform = `translateX(${x}px)`;
+  swiped.under.style.transform = `translateX(${-24 * (1 - Math.min(1, x / innerWidth))}%)`;
+}
+function dropPage(accepted) {
+  const pages = swiped; swiped = null;
+  if (!pages?.top || !pages.under) return;
+  pages.top.style.transition = pages.under.style.transition = '';
+  pages.under.style.transform = '';
+  // When accepted, the page keeps its place and its leaving animation carries on from there.
+  if (!accepted) pages.top.style.transform = '';
+}
+
 export function installNavigation() {
   addEventListener('popstate', () => {
     if (ignorePop) { ignorePop = false; return; }
@@ -61,5 +86,5 @@ export function installNavigation() {
     syncGuard();
   });
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  if (standalone) installEdgeBack({canGoBack: () => depth() > 0 && !getState().busy, goBack: () => back()});
+  if (standalone) installEdgeBack({canGoBack: () => depth() > 0 && !getState().busy, goBack: () => back(), onDrag: dragPage, onDrop: dropPage});
 }

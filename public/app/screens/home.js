@@ -1,7 +1,7 @@
 import {html} from '../../vendor/preact-htm.js';
 import {useStore, savedDraft} from '../store.js';
 import {present, push, go} from '../nav.js';
-import {Page, Amount, Icon, CouplePair, Empty, cx, useIncremental} from '../ui.js';
+import {Page, Amount, RollingAmount, Icon, CouplePair, Empty, cx, useIncremental} from '../ui.js';
 import {ExpenseRow, ThemeToggle, ComingUp} from '../common.js';
 import {group, otherCouple, coupleName, greeting, money, plural, today, periodProgress, categoryLook, shortDate, firstName} from '../format.js';
 import {householdOverview, currentSheet as current, recentExpenses, latestExpenses, sheetSummary, sheetOverview, sheetCategories, insightFor, spendCurve} from '../derive.js';
@@ -65,7 +65,7 @@ function SheetPass({data, sheet, mine, other}) {
   const spokenPaid = paid > 0 ? ` You paid ${money(youPaid)}, they paid ${money(theyPaid)}.` : '';
   return html`<button type="button" class="card pass" data-view-sheet=${sheet.id} onClick=${() => push('sheet', {id: sheet.id})} aria-label=${`Open ${sheet.name}. Spent together ${money(total)}${compare}.${spokenPaid} ${left}`}>
     <span class="pass-head"><strong>${sheet.name}</strong><span>${left}</span></span>
-    <span class="pass-foot"><span><small>Spent together${trend}</small><${Amount} cents=${total} class="amount-lg"/></span><${CouplePair} names=${data.names} couple=${mine}/></span>
+    <span class="pass-foot"><span><small>Spent together${trend}</small><${RollingAmount} key=${sheet.id} cents=${total} class="amount-lg"/></span><${CouplePair} names=${data.names} couple=${mine}/></span>
     ${paid > 0 && html`<span class="pass-paid">
       <span class="paid-bar">${youPaid > 0 && html`<i class=${'couple-' + mine} style=${`flex-grow:${youPaid}`}></i>`}${theyPaid > 0 && html`<i class=${'couple-' + other} style=${`flex-grow:${theyPaid}`}></i>`}</span>
       <span class="paid-legend">
@@ -82,7 +82,7 @@ function BalanceCard({data, yours, other}) {
   const settle = open > 0 || yours.payments.length > 0;
   const label = net > 0 ? `You owe ${them}` : net < 0 ? `${them} owe you` : open ? 'You’re even' : 'All square';
   return html`<section class="card balance" aria-labelledby="balance-label">
-    <div class="balance-text"><h2 id="balance-label" class="balance-label">${label}</h2><${Amount} cents=${gap} class="balance-amount"/></div>
+    <div class="balance-text"><h2 id="balance-label" class="balance-label">${label}</h2><${RollingAmount} cents=${gap} class="balance-amount"/></div>
     ${settle ? html`<button type="button" class="btn btn-primary balance-cta" data-action="open-settle" onClick=${() => present('settle', {})}>Settle up</button>`
       : html`<button type="button" class="btn btn-primary balance-cta" onClick=${() => openAddExpense()}>Add expense</button>`}
   </section>`;

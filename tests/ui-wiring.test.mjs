@@ -42,7 +42,7 @@ test('main navigation has four tabs beside a round Add', () => {
   assert.deepEqual(Object.keys(registry('tabs')), ['home', 'activity', 'sheets', 'household']);
   for (const tab of ['home', 'activity', 'sheets', 'household']) assert.match(main, new RegExp(`item\\('${tab}'`));
   assert.match(main, /class="tab tab-add" data-action="add"/);
-  assert.match(main, /\{home: 0, activity: 1, sheets: 2, household: 3\}/, 'the thumb follows the four tabs in the pill');
+  assert.match(main, /order = \['home', 'activity', 'sheets', 'household'\], index = order\.indexOf\(nav\.tab\)/, 'the thumb follows the four tabs in the pill');
 });
 
 test('settling is an action from Home and each sheet, and records through a deliberate slide', () => {

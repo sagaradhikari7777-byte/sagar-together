@@ -7,6 +7,9 @@ import {back} from './nav.js';
 
 export const cx = (...parts) => parts.filter(Boolean).join(' ');
 
+/** Whether the person asked for less motion; scripted motion checks this, CSS has its own rule. */
+export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /**
  * Skips re-rendering a component when its parent re-renders with the same
  * props. The component still re-renders for its own state, store keys and context.
@@ -50,10 +53,40 @@ export const Icon = ({name, class: className = ''}) =>
   html`<svg class=${cx('icon', className)} viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML=${{__html: shapes[name] || shapes.other}}></svg>`;
 
 /** Money with a quiet currency symbol and cents. */
-export const Amount = ({cents, class: className = '', sign = false}) => {
-  const {text, whole, dec} = moneyParts(cents);
+export const Amount = ({cents, class: className = '', sign = false, spoken = cents}) => {
+  const {whole, dec} = moneyParts(cents), {text} = moneyParts(spoken);
   return html`<span class=${cx('amount', className)}><span class="sr-only">${text}</span><span aria-hidden="true">${sign && cents < 0 ? '−' : ''}<span class="amount-cur">$</span>${whole}<span class="amount-dec">.${dec}</span></span></span>`;
 };
+
+/** An amount that counts to its new value when it changes. Screen readers always get the final figure. */
+export function RollingAmount({cents, ...props}) {
+  const [shown, setShown] = useState(cents), at = useRef(cents);
+  useEffect(() => {
+    const from = at.current;
+    if (from === cents) return;
+    const show = value => { at.current = value; setShown(value); };
+    if (calm() || document.hidden) return show(cents);
+    let frame, start;
+    const step = now => {
+      start ??= now;
+      const p = Math.min(1, (now - start) / 650);
+      show(p === 1 ? cents : Math.round(from + (cents - from) * (1 - (1 - p) ** 4)));
+      if (p < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [cents]);
+  return html`<${Amount} ...${props} cents=${shown} spoken=${cents}/>`;
+}
+
+/** Moves an element into place from where its twin was on the screen before. */
+export function flyFrom(el, rect) {
+  if (!el?.animate || !rect || calm()) return;
+  const to = el.getBoundingClientRect(), clip = el.closest('.sheet-body')?.getBoundingClientRect();
+  if (!to.width || (clip && rect.top < clip.top)) return;
+  const x = rect.left + rect.width / 2 - to.left - to.width / 2, y = rect.top + rect.height / 2 - to.top - to.height / 2;
+  el.animate([{transform: `translate(${x}px, ${y}px) scale(${rect.width / to.width})`}, {transform: 'none'}], {duration: 500, easing: 'cubic-bezier(.32, .72, 0, 1)'});
+}
 
 export const Avatar = ({name, seat, size = 'md'}) =>
   html`<span class=${cx('avatar', 'avatar-' + size, 'couple-' + group(seat))} aria-hidden="true">${initials(name)}</span>`;
@@ -165,24 +198,49 @@ export function Sheet({title, size = 'auto', class: className = '', left, right,
     d.addEventListener('close', onClosed);
     return () => { mounted = false; d.removeEventListener('cancel', onCancel); d.removeEventListener('close', onClosed); };
   }, []);
-  const drag = useRef(null);
+  const drag = useRef(null), dim = useRef(null);
   const grab = y => {
-    drag.current = {y, t: Date.now(), dy: 0};
+    drag.current = {y, dy: 0, height: panel.current.offsetHeight, trail: [[y, performance.now()]]};
     panel.current.classList.add('is-dragging');
+    // The backdrop lightens with the drag: a paused fade, moved along by the finger.
+    try {
+      dim.current?.cancel();
+      dim.current = dialog.current.animate({opacity: [1, 0]}, {duration: 1000, fill: 'both', pseudoElement: '::backdrop'});
+      dim.current.pause();
+    } catch { dim.current = null; }
   };
   const pull = y => {
     if (!drag.current) return;
-    drag.current.dy = Math.max(0, y - drag.current.y);
-    panel.current.style.transform = `translateY(${drag.current.dy}px)`;
+    const d = drag.current, now = performance.now();
+    d.dy = Math.max(0, y - d.y);
+    d.trail = [...d.trail.filter(([, t]) => now - t < 45), [y, now]];
+    panel.current.style.transform = `translateY(${d.dy}px)`;
+    if (dim.current) dim.current.currentTime = Math.min(999, d.dy / d.height * 1000);
   };
-  const settle = () => { if (panel.current) panel.current.style.transform = ''; };
+  const settle = () => {
+    if (!panel.current) return;
+    panel.current.classList.remove('is-flung');
+    panel.current.style.transform = '';
+    const fade = dim.current; dim.current = null;
+    if (!fade) return;
+    if (!(fade.currentTime > 0)) return fade.cancel();
+    fade.onfinish = () => fade.cancel();
+    fade.updatePlaybackRate(-4); fade.play();
+  };
   const release = cancelled => {
     if (!drag.current) return;
-    const {dy, t} = drag.current, fast = dy / Math.max(1, Date.now() - t) > .6;
+    const {dy, height, trail} = drag.current, now = performance.now();
+    // Speed over the last moments, so a flick counts and a pause before letting go doesn't.
+    const [y0, t0] = trail[0], [y1, t1] = trail[trail.length - 1];
+    const speed = now - t1 > 80 || t1 - t0 < 8 ? 0 : (y1 - y0) / (t1 - t0);
     drag.current = null;
     panel.current.classList.remove('is-dragging');
-    if (cancelled === true || !(dy > 140 || (fast && dy > 40))) return settle();
-    // Leave from where the finger let go; spring back if a guard keeps the sheet open.
+    if (cancelled === true || !(speed > .5 && dy > 24 || dy > 140 && speed > -.2)) return settle();
+    // Leave from where the finger let go, at its speed; spring back if a guard keeps the sheet open.
+    const ms = Math.round(Math.max(150, Math.min(280, (height - dy) / Math.max(speed, 1.2))));
+    panel.current.style.setProperty('--fling', ms + 'ms');
+    panel.current.classList.add('is-flung');
+    if (dim.current) { dim.current.updatePlaybackRate((1000 - dim.current.currentTime) / ms); dim.current.play(); }
     close();
     setTimeout(() => { if (!leaving.current) settle(); }, 150);
   };

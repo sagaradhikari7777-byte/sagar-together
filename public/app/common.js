@@ -66,6 +66,9 @@ function impactLine(e, mine) {
   if (net < 0) return {text: `You owe ${money(-net)}`, label: `you owe ${money(-net)}`, tone: 'is-owe'};
   return {text: 'Not shared', label: 'not shared'};
 }
+/** Where the tapped row's merchant mark was, so the opened expense can bring it along. Used once. */
+export const launch = {rect: null};
+
 /**
  * One expense. Your own unsettled expenses swipe left to reveal Edit and Delete.
  * Memoized: a row re-renders only when its expense (or how it is shown) changes.
@@ -101,6 +104,7 @@ export const ExpenseRow = memo(function ExpenseRow({expense: e, showSheet = fals
   const openDetail = () => {
     if (front.current?.dataset.swiped) return;
     if (open) { setOpen(false); setX(0); return; }
+    launch.rect = front.current.querySelector('.mark').getBoundingClientRect();
     present('expense-detail', {id: e.id});
   };
   const sheetName = sheet?.name;

@@ -327,7 +327,7 @@ button.card.pass { display: flex; flex-direction: column; justify-content: flex-
 .bar-value b { font-variant-numeric: tabular-nums; }
 .bar-track { height: 8px; border-radius: 999px; background: var(--fill-2); }
 .bar-track i { display: block; width: var(--w); height: 100%; border-radius: inherit; background: var(--t, var(--c, var(--label-3))); animation: grow .8s var(--ease); }
-@keyframes grow { from { width: 0; } }
+@keyframes grow { from { clip-path: inset(0 100% 0 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
 
 /* ───────── Household ───────── */
 .card.people { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; padding: 10px; }
@@ -486,6 +486,7 @@ img.receipt-image { display: block; width: 100%; max-height: 320px; object-fit: 
 
 /* Expense details */
 .detail-hero { display: grid; justify-items: center; gap: 8px; padding: 6px 0 4px; text-align: center; }
+.detail-hero .mark { position: relative; z-index: 1; }
 .detail-hero > p { font-size: .9375rem; color: var(--label-2); }
 .detail-hero .mark-xl { margin-bottom: 4px; }
 .detail-hero-sm { gap: 4px; }

@@ -1,6 +1,6 @@
 // Together — application shell. Screens are tabs, pages push over them, and
 // sheets present above everything as native modal dialogs.
-import {html, render, useEffect, useRef, useState} from '../vendor/preact-htm.js';
+import {html, render, useEffect, useLayoutEffect, useRef, useState} from '../vendor/preact-htm.js';
 import {useStore, getState, setState, refresh, applyTheme, openLink, toast} from './store.js';
 import {installNavigation, go, present} from './nav.js';
 import {Icon, cx, SheetContext, TabActive, memo} from './ui.js';
@@ -60,14 +60,44 @@ function SheetHost() {
 
 function TabBar() {
   const {nav} = useStore('nav');
-  const index = {home: 0, activity: 1, sheets: 2, household: 3}[nav.tab];
+  const order = ['home', 'activity', 'sheets', 'household'], index = order.indexOf(nav.tab);
   // The glass drop stretches as it travels. Two identical animations take turns, so each move plays one.
   const drop = useRef({index, moves: 0}).current;
   if (drop.index !== index) { drop.index = index; drop.moves++; }
-  const item = (id, label, icon) => html`<button type="button" class=${cx('tab', nav.tab === id && 'is-active')} data-tab=${id} aria-current=${nav.tab === id ? 'page' : undefined} onClick=${() => go(id)}><${Icon} name=${icon}/><span>${label}</span></button>`;
+  // Slide along the bar and the drop follows the finger; the tab under it opens on letting go.
+  const pill = useRef(), slide = useRef(null), slid = useRef(false);
+  const parts = () => ({thumb: pill.current.querySelector('.tabbar-thumb'), tabs: [...pill.current.querySelectorAll('.tab')]});
+  const onDown = event => {
+    slid.current = false;
+    if (event.button === 0) slide.current = {x: event.clientX, near: index, moving: false, id: event.pointerId};
+  };
+  const onMove = event => {
+    const s = slide.current;
+    if (!s || event.pointerId !== s.id) return;
+    if (!s.moving) {
+      if (Math.abs(event.clientX - s.x) < 8) return;
+      const box = pill.current.getBoundingClientRect();
+      Object.assign(s, parts(), {moving: true, left: box.left + 5, width: (box.width - 10) / order.length});
+      slid.current = true;
+      pill.current.setPointerCapture(s.id); pill.current.classList.add('is-scrubbing');
+    }
+    const x = Math.max(0, Math.min((order.length - 1) * s.width, event.clientX - s.left - s.width / 2));
+    s.near = Math.round(x / s.width);
+    s.thumb.style.transform = `translateX(${x}px)`;
+    s.tabs.forEach((tab, i) => tab.classList.toggle('is-near', i === s.near));
+  };
+  const onUp = event => {
+    const s = slide.current; slide.current = null;
+    if (!s?.moving) return;
+    pill.current.classList.remove('is-scrubbing');
+    s.tabs.forEach(tab => tab.classList.remove('is-near'));
+    s.thumb.style.transform = '';
+    if (event.type === 'pointerup' && s.near !== index) go(order[s.near]);
+  };
+  const item = (id, label, icon) => html`<button type="button" class=${cx('tab', nav.tab === id && 'is-active')} data-tab=${id} aria-current=${nav.tab === id ? 'page' : undefined} onClick=${() => { if (!slid.current) go(id); }}><${Icon} name=${icon}/><span>${label}</span></button>`;
   // The veil blurs and fades whatever scrolls under and below the floating bar.
   return html`<div class="tabbar-veil" aria-hidden="true"></div><nav class="tabbar" aria-label="Main navigation" style=${`--index:${index}`}>
-    <div class="tabbar-pill"><span class=${cx('tabbar-thumb', drop.moves > 0 && (drop.moves % 2 ? 'is-moved-a' : 'is-moved-b'))} aria-hidden="true"></span>
+    <div class="tabbar-pill" ref=${pill} onPointerDown=${onDown} onPointerMove=${onMove} onPointerUp=${onUp} onPointerCancel=${onUp}><span class=${cx('tabbar-thumb', drop.moves > 0 && (drop.moves % 2 ? 'is-moved-a' : 'is-moved-b'))} aria-hidden="true"></span>
     ${item('home', 'Home', 'home')}${item('activity', 'Activity', 'list')}${item('sheets', 'Sheets', 'folder')}${item('household', 'Household', 'people')}
     </div>
     <button type="button" class="tab tab-add" data-action="add" aria-label="Add expense" onClick=${() => openAddExpense()}><span class="tab-add-orb"><${Icon} name="plus"/></span></button>
@@ -103,8 +133,14 @@ function Shell() {
 }
 
 function Toast() {
-  const {toast: t} = useStore('toast');
-  return html`<div class=${cx('toast', t && 'is-shown', t?.tone && 'toast-' + t.tone)} role="status" aria-live="polite">${t?.text || ''}</div>`;
+  const {toast: t} = useStore('toast'), [last, setLast] = useState(null), shown = t || last;
+  // Keep the words while the message fades, so it never shrinks to an empty pill.
+  useLayoutEffect(() => {
+    if (t) return setLast(t);
+    const timer = setTimeout(() => setLast(null), 500);
+    return () => clearTimeout(timer);
+  }, [t]);
+  return html`<div class=${cx('toast', t && 'is-shown', shown?.tone && 'toast-' + shown.tone)} role="status" aria-live="polite">${shown?.text || ''}</div>`;
 }
 
 const ShellView = memo(Shell), SheetHostView = memo(SheetHost), ToastView = memo(Toast);
