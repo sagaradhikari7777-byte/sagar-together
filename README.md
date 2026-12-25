@@ -42,7 +42,9 @@ It uses Playwright when installed and checks the expense sheet at iPhone, keyboa
 
 `ios/Together.xcodeproj` is a native iOS app (iOS 17 or later) around the same web app. Open it in Xcode, choose a simulator and press Run; Node.js is not needed.
 
-- The app bundles `public/`, so interface changes appear in it after the next build.
+- When the app opens (or returns after 30 minutes away) it compares its screens with `/app-files.json`, which `npm run build` writes, and downloads what changed. Publishing the website therefore updates the app too. It falls back to its last copy, or the bundled `public/`, when offline.
+- The simulator always shows the project's own `public/`, so unpublished changes can be tested there.
+- Changes to the Swift code still need a new build from Xcode.
 - `AppFiles.swift` serves those files inside the app and forwards `/api/household` and `/ocr/` to the production service. **A real household opened in the simulator is the live one**; use the sample household for testing.
 - `WebAppViewController.swift` connects sharing, copying, the status bar and outside links to iOS. It sets `window.TOGETHER_ORIGIN` so invitations and access links use the public address.
 

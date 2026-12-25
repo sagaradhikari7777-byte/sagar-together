@@ -7,6 +7,8 @@ final class WebAppViewController: UIViewController {
     private var webView: WKWebView!
     private var themeObservation: NSKeyValueObservation?
     private var darkPage = false
+    private let files = AppFiles()
+    private var leftAt: Date?
 
     override var preferredStatusBarStyle: UIStatusBarStyle { darkPage ? .lightContent : .darkContent }
 
@@ -15,7 +17,7 @@ final class WebAppViewController: UIViewController {
         view.backgroundColor = .systemGroupedBackground
 
         let configuration = WKWebViewConfiguration()
-        configuration.setURLSchemeHandler(AppFiles(), forURLScheme: AppFiles.scheme)
+        configuration.setURLSchemeHandler(files, forURLScheme: AppFiles.scheme)
         let content = configuration.userContentController
         content.addUserScript(WKUserScript(source: Self.bridge, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         content.addScriptMessageHandler(WeakReplyHandler(self), contentWorld: .page, name: "native")
@@ -36,7 +38,31 @@ final class WebAppViewController: UIViewController {
         themeObservation = webView.observe(\.themeColor) { [weak self] webView, _ in
             MainActor.assumeIsolated { self?.follow(webView.themeColor) }
         }
+        Task {
+            await SiteUpdater.shared.check(waitingUpTo: .seconds(3))
+            SiteUpdater.removeOldCopies()
+            showNewest()
+        }
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(left), name: UIApplication.didEnterBackgroundNotification, object: nil)
+        center.addObserver(self, selector: #selector(returned), name: UIApplication.willEnterForegroundNotification, object: nil)
+    }
+
+    private func showNewest() {
+        files.root = SiteUpdater.newestCopy()
         webView.load(URLRequest(url: AppFiles.home))
+    }
+
+    @objc private func left() { leftAt = .now }
+
+    /// iOS keeps the app open for days, so look for a new version after a long
+    /// break too. A short one never reloads: someone may be midway through a form.
+    @objc private func returned() {
+        guard let leftAt, Date.now.timeIntervalSince(leftAt) > 30 * 60 else { return }
+        Task {
+            await SiteUpdater.shared.check(waitingUpTo: .seconds(3))
+            if SiteUpdater.newestCopy() != files.root { showNewest() }
+        }
     }
 
     private func follow(_ color: UIColor?) {

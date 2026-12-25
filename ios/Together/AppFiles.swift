@@ -3,14 +3,15 @@ import UniformTypeIdentifiers
 import WebKit
 
 /// Serves the web app to the web view at together://app/. Screens, styles and
-/// fonts come from the `public` folder bundled with the app; household data and
-/// the receipt scanner's files come from the live service.
+/// fonts come from the newest copy on the phone (see SiteUpdater); household data
+/// and the receipt scanner's files come from the live service.
 final class AppFiles: NSObject, WKURLSchemeHandler {
     static let scheme = "together"
     static let home = URL(string: "together://app/")!
-    static let service = URL(string: "https://sagar-together.vercel.app")!
+    nonisolated static let service = URL(string: "https://sagar-together.vercel.app")!
 
-    private let root = Bundle.main.resourceURL!.appending(path: "public", directoryHint: .isDirectory).standardizedFileURL
+    /// The folder being shown. Change it only right before loading the page, so one page never mixes versions.
+    var root = SiteUpdater.bundled
     private let session = URLSession(configuration: .ephemeral)
     /// Requests the web view is still waiting for. Answering a stopped one crashes.
     private var running: [ObjectIdentifier: URLSessionDataTask?] = [:]
