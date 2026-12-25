@@ -81,7 +81,7 @@ Inter, a variable font served from `/fonts` (OFL); `--serif` is kept as the name
 - **FairShareBar:** what each couple paid, with a tick at couple A's fair share. The gap between bar and tick is the debt.
 - **Flow:** payer couple → receiver couple with stacked initials.
 - **SlideToConfirm:** drag the knob to record; keyboard and assistive tech activate it directly.
-- **Keypad:** digits, decimal, ÷ × − + and delete (long-press clears). Amounts are exact cents via `amount-calculator.js`.
+- **Keypad:** digits, decimal, ÷ × − + and delete (long-press clears). Digits are raised keys like the iPhone keyboard, delete is grey, and ÷ × − + sit in a slimmer blue column. Amounts are exact cents via `amount-calculator.js`.
 - **CategoryGlyph / MerchantMark:** a white line icon on a solid category circle; one initial on a circle in the shop's own colour (known shops) or a steady colour from its name.
 - **Row / Group:** inset-grouped settings lists with solid icon circles; **ExpenseRow** shows who paid and your couple's effect (lent in green, owe in amber, Not shared, Settled) and swipes left for Edit / Delete; **DayGroups** is one card with day headings inside.
 - **Segmented:** sliding thumb; **Pill**, **Avatar**, **CouplePair**, **Empty**.

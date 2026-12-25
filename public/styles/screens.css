@@ -460,7 +460,9 @@ button.field-row:active, label.field-row:active { background: var(--fill-2); }
 .split-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; border-radius: 999px; background: var(--fill); }
 .split-pick { min-width: 0; min-height: 44px; padding: 0 6px; border: 0; border-radius: 999px; background: none; color: var(--label-2); font-size: .9375rem; font-weight: 600; }
 .split-pick.is-selected { background: var(--thumb); color: var(--label); box-shadow: 0 2px 8px rgb(20 30 70 / .14), var(--rim); }
-.keypad-dock { display: grid; gap: 8px; margin-bottom: 8px; animation: dock-in .22s var(--ease); }
+/* The form fades out well above the keys, so no half-cut card peeks over them. */
+.editor .sheet-panel:has(.keypad-dock) .sheet-body { --foot-fade: 32px; }
+.keypad-dock { display: grid; gap: 8px; margin-bottom: 12px; animation: dock-in .22s var(--ease); }
 
 @keyframes dock-in { from { opacity: 0; transform: translateY(16px); } }
 .split-preview { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 2px 2px 0; font-size: .8125rem; color: var(--label-2); }
@@ -590,7 +592,8 @@ img.receipt-image { display: block; width: 100%; max-height: 320px; object-fit: 
   .rail-tight { margin-inline: -14px; padding-inline: 14px; }
 }
 @media (max-height: 760px) {
-  .key { height: 44px; border-radius: 16px; }
+  .keypad { gap: 5px; }
+  .key { height: 44px; border-radius: 15px; }
   .amount-entry { min-height: 80px; }
   .editor .sheet-body { gap: 10px; }
 }

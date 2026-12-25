@@ -237,23 +237,28 @@ dialog.sheet.is-closing .sheet-panel.is-flung { animation: sheet-fling var(--fli
 .action.is-destructive { color: var(--danger); }
 .action.is-destructive .action-icon { background: var(--danger-soft); }
 
-/* ───────── Keypad ───────── */
-.keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 8px; user-select: none; -webkit-user-select: none; }
+/* ───────── Keypad ─────────
+   Numbers are raised keys, like the iPhone keyboard; sums sit in a slimmer blue column beside them. */
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr) .74fr; gap: 7px; user-select: none; -webkit-user-select: none; }
 .key {
-  height: 48px;
+  display: grid;
+  place-items: center;
+  height: 50px;
+  padding: 0;
   border: 0;
-  border-radius: 18px;
-  background: transparent;
+  border-radius: 17px;
+  background: var(--key);
+  box-shadow: var(--key-shadow);
   color: var(--label);
   font-size: 1.625rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  transition: transform .12s, background-color .15s;
+  transition: transform .18s var(--ease), background-color .18s;
 }
-.key:active { transform: scale(.94); background: var(--fill); }
-.key-op { background: var(--fill); color: var(--label-2); font-size: 1.5rem; box-shadow: var(--rim); }
-.key-del { background: transparent; box-shadow: none; display: grid; place-items: center; }
-.key-del .icon { width: 26px; height: 26px; }
+.key-op { background: var(--accent-soft); box-shadow: none; color: var(--link); }
+.key-del { background: var(--fill); box-shadow: none; }
+.key-del .icon { width: 25px; height: 25px; }
+.key:active { transform: scale(.95); background: var(--fill-strong); transition-duration: 0s; }
 
 /* ───────── Slide to confirm ───────── */
 .slide { position: relative; height: 66px; border-radius: 999px; background: var(--slide-track); overflow: hidden; isolation: isolate; }
