@@ -38,6 +38,14 @@ npm run test:browser -- --webkit
 
 It uses Playwright when installed and checks the expense sheet at iPhone, keyboard-sized and tablet viewports in light and dark, then the keypad, pickers, receipt and unsaved-changes flow.
 
+## iPhone app
+
+`ios/Together.xcodeproj` is a native iOS app (iOS 17 or later) around the same web app. Open it in Xcode, choose a simulator and press Run; Node.js is not needed.
+
+- The app bundles `public/`, so interface changes appear in it after the next build.
+- `AppFiles.swift` serves those files inside the app and forwards `/api/household` and `/ocr/` to the production service. **A real household opened in the simulator is the live one**; use the sample household for testing.
+- `WebAppViewController.swift` connects sharing, copying, the status bar and outside links to iOS. It sets `window.TOGETHER_ORIGIN` so invitations and access links use the public address.
+
 ## Architecture
 
 - `public/index.html` — loads `theme-init.js`, the three stylesheets and `app/main.js` as an ES module. No build step for the UI.

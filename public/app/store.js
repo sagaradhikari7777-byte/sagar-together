@@ -198,7 +198,8 @@ export async function openLink(value) {
   if (query.has('invite')) return {house, invite: query.get('invite'), preview: await joinPreview(house, query.get('invite'))};
   throw new Error('Paste a complete Together invitation or access link.');
 }
-export const shareLink = type => `${location.origin}/#house=${state.data.id}&${type}=${type === 'key' ? state.credentials?.key : state.data.invite}`;
+// The iPhone app runs from its own address, so it names the public one to share.
+export const shareLink = type => `${window.TOGETHER_ORIGIN || location.origin}/#house=${state.data.id}&${type}=${type === 'key' ? state.credentials?.key : state.data.invite}`;
 
 // ───────── Receipts ─────────
 const receiptCache = new Map();
